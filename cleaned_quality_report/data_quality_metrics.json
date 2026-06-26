@@ -1,0 +1,295 @@
+{
+  "dua": {},
+  "alpaca": {
+    "train": {
+      "path": "cleaned/ecommerce_train_alpaca_cleaned.json",
+      "rows": 378336,
+      "schema_invalid": 0,
+      "empty_instruction": 0,
+      "empty_input": 0,
+      "empty_output": 0,
+      "placeholder_output": 0,
+      "control_chars": 0,
+      "url_or_web_ref": 0,
+      "merged_instruction_pattern": 0,
+      "long_digit_sequence": 0,
+      "short_output_chars_le_4": 122737,
+      "overlong_input_chars_gt_2048": 0,
+      "overlong_output_chars_gt_512": 0,
+      "examples": {
+        "short_output": [
+          {
+            "row": 5,
+            "output": "好吃的"
+          },
+          {
+            "row": 11,
+            "output": "好的"
+          },
+          {
+            "row": 18,
+            "output": "不会的呢"
+          },
+          {
+            "row": 21,
+            "output": "对的亲"
+          },
+          {
+            "row": 23,
+            "output": "好呢"
+          }
+        ]
+      },
+      "lengths": {
+        "instruction_chars": {
+          "min": 42,
+          "mean": 42.0,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42,
+          "max": 42
+        },
+        "input_chars": {
+          "min": 11,
+          "mean": 78.84,
+          "p50": 61,
+          "p95": 186,
+          "p99": 250,
+          "max": 531
+        },
+        "output_chars": {
+          "min": 1,
+          "mean": 12.29,
+          "p50": 8,
+          "p95": 40,
+          "p99": 67,
+          "max": 316
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 4.68,
+          "p50": 3,
+          "p95": 10,
+          "p99": 10,
+          "max": 10
+        },
+        "output_lines": {
+          "min": 1,
+          "mean": 1.0,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 0,
+        "duplicate_input_output_pair_extra_rows": 0,
+        "duplicate_input_extra_rows": 12575,
+        "duplicate_output_extra_rows": 271009,
+        "unique_inputs": 365761,
+        "unique_outputs": 107327
+      }
+    },
+    "dev": {
+      "path": "cleaned/ecommerce_dev_alpaca_cleaned.json",
+      "rows": 4754,
+      "schema_invalid": 0,
+      "empty_instruction": 0,
+      "empty_input": 0,
+      "empty_output": 0,
+      "placeholder_output": 0,
+      "control_chars": 0,
+      "url_or_web_ref": 0,
+      "merged_instruction_pattern": 0,
+      "long_digit_sequence": 0,
+      "short_output_chars_le_4": 1584,
+      "overlong_input_chars_gt_2048": 0,
+      "overlong_output_chars_gt_512": 0,
+      "examples": {
+        "short_output": [
+          {
+            "row": 1,
+            "output": "不客气哦"
+          },
+          {
+            "row": 3,
+            "output": "在的客官"
+          },
+          {
+            "row": 8,
+            "output": "稍等"
+          },
+          {
+            "row": 10,
+            "output": "不客气哦"
+          },
+          {
+            "row": 11,
+            "output": "好的"
+          }
+        ]
+      },
+      "lengths": {
+        "instruction_chars": {
+          "min": 42,
+          "mean": 42.0,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42,
+          "max": 42
+        },
+        "input_chars": {
+          "min": 11,
+          "mean": 81.04,
+          "p50": 63,
+          "p95": 195,
+          "p99": 260,
+          "max": 466
+        },
+        "output_chars": {
+          "min": 1,
+          "mean": 12.03,
+          "p50": 8,
+          "p95": 38,
+          "p99": 66,
+          "max": 159
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 4.8,
+          "p50": 3,
+          "p95": 10,
+          "p99": 10,
+          "max": 10
+        },
+        "output_lines": {
+          "min": 1,
+          "mean": 1.0,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 0,
+        "duplicate_input_output_pair_extra_rows": 0,
+        "duplicate_input_extra_rows": 100,
+        "duplicate_output_extra_rows": 1479,
+        "unique_inputs": 4654,
+        "unique_outputs": 3275
+      }
+    },
+    "test": {
+      "path": "cleaned/ecommerce_test_alpaca_cleaned.json",
+      "rows": 970,
+      "schema_invalid": 0,
+      "empty_instruction": 0,
+      "empty_input": 0,
+      "empty_output": 0,
+      "placeholder_output": 0,
+      "control_chars": 0,
+      "url_or_web_ref": 0,
+      "merged_instruction_pattern": 0,
+      "long_digit_sequence": 0,
+      "short_output_chars_le_4": 303,
+      "overlong_input_chars_gt_2048": 0,
+      "overlong_output_chars_gt_512": 0,
+      "examples": {
+        "short_output": [
+          {
+            "row": 8,
+            "output": "您好"
+          },
+          {
+            "row": 14,
+            "output": "放心哦"
+          },
+          {
+            "row": 15,
+            "output": "可以哦"
+          },
+          {
+            "row": 16,
+            "output": "不用的"
+          },
+          {
+            "row": 17,
+            "output": "好的呢"
+          }
+        ]
+      },
+      "lengths": {
+        "instruction_chars": {
+          "min": 42,
+          "mean": 42.0,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42,
+          "max": 42
+        },
+        "input_chars": {
+          "min": 11,
+          "mean": 82.78,
+          "p50": 64,
+          "p95": 190,
+          "p99": 257,
+          "max": 476
+        },
+        "output_chars": {
+          "min": 1,
+          "mean": 12.27,
+          "p50": 8,
+          "p95": 39,
+          "p99": 63,
+          "max": 114
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 4.84,
+          "p50": 3,
+          "p95": 10,
+          "p99": 10,
+          "max": 10
+        },
+        "output_lines": {
+          "min": 1,
+          "mean": 1.0,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 0,
+        "duplicate_input_output_pair_extra_rows": 0,
+        "duplicate_input_extra_rows": 17,
+        "duplicate_output_extra_rows": 212,
+        "unique_inputs": 953,
+        "unique_outputs": 758
+      }
+    }
+  },
+  "cross_split": {
+    "train_vs_dev": {
+      "exact_overlap": 0,
+      "input_output_pair_overlap": 0,
+      "input_overlap": 189,
+      "output_overlap": 2698
+    },
+    "train_vs_test": {
+      "exact_overlap": 0,
+      "input_output_pair_overlap": 0,
+      "input_overlap": 52,
+      "output_overlap": 634
+    },
+    "dev_vs_test": {
+      "exact_overlap": 0,
+      "input_output_pair_overlap": 0,
+      "input_overlap": 21,
+      "output_overlap": 141
+    }
+  }
+}

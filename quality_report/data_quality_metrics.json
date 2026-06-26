@@ -1,0 +1,715 @@
+{
+  "dua": {
+    "train": {
+      "path": "E-commerce dataset/train.txt",
+      "rows": 1000000,
+      "bad_rows": 0,
+      "labels": {
+        "1": 500000,
+        "0": 500000
+      },
+      "empty_fields": 0,
+      "positive_rows": 500000,
+      "negative_rows": 500000,
+      "context_turns_gt_max_turns": 137544,
+      "short_positive_response_words_le_2": 85706,
+      "long_digit_sequence_positive": 7044,
+      "examples": {
+        "short_positive_response": [
+          {
+            "row": 9,
+            "response": "好吃 的"
+          },
+          {
+            "row": 21,
+            "response": "好 的"
+          },
+          {
+            "row": 45,
+            "response": "好 呢"
+          },
+          {
+            "row": 53,
+            "response": "15"
+          },
+          {
+            "row": 63,
+            "response": "1820"
+          }
+        ],
+        "long_digit_sequence_positive": [
+          {
+            "row": 19,
+            "response": "单个 的话 价格 都 是 最低 了 哦 都 是 亏本 促销 的 只是 为了 前期 冲 销量 的 548881602868547107612966547393486364547259785739 这款 单买 可以 再 便宜 鲜肉 蜜枣 ..."
+          },
+          {
+            "row": 143,
+            "response": "这个 是 干 的 饿 哦 528105689823"
+          },
+          {
+            "row": 185,
+            "response": "没有 哦 43675184214 花纹 图案 的 只有 这种 536023110028 纯棉 的 有 花纹 的 是 竹纤维 纱布 的 薄 一点"
+          },
+          {
+            "row": 229,
+            "response": "545425216440"
+          },
+          {
+            "row": 1201,
+            "response": "520401029636"
+          }
+        ]
+      },
+      "lengths": {
+        "field_count": {
+          "min": 3,
+          "mean": 7.51,
+          "p50": 5,
+          "p95": 17,
+          "p99": 31,
+          "max": 121
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 5.51,
+          "p50": 3,
+          "p95": 15,
+          "p99": 29,
+          "max": 119
+        },
+        "utterance_words": {
+          "min": 1,
+          "mean": 7.02,
+          "p50": 5,
+          "p95": 20,
+          "p99": 34,
+          "max": 207
+        },
+        "response_words": {
+          "min": 1,
+          "mean": 7.87,
+          "p50": 5,
+          "p95": 25,
+          "p99": 41,
+          "max": 207
+        },
+        "positive_response_words": {
+          "min": 1,
+          "mean": 7.87,
+          "p50": 5,
+          "p95": 25,
+          "p99": 41,
+          "max": 207
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 110160,
+        "positive_duplicate_context_extra_rows": 113522,
+        "positive_duplicate_output_extra_rows": 390962,
+        "positive_unique_contexts": 386478,
+        "positive_unique_outputs": 109038
+      }
+    },
+    "dev": {
+      "path": "E-commerce dataset/dev.txt",
+      "rows": 10000,
+      "bad_rows": 0,
+      "labels": {
+        "1": 5000,
+        "0": 5000
+      },
+      "empty_fields": 0,
+      "positive_rows": 5000,
+      "negative_rows": 5000,
+      "context_turns_gt_max_turns": 1324,
+      "short_positive_response_words_le_2": 846,
+      "long_digit_sequence_positive": 57,
+      "examples": {
+        "short_positive_response": [
+          {
+            "row": 15,
+            "response": "稍 等"
+          },
+          {
+            "row": 21,
+            "response": "好 的"
+          },
+          {
+            "row": 23,
+            "response": "恩恩"
+          },
+          {
+            "row": 41,
+            "response": "嗯 呢"
+          },
+          {
+            "row": 45,
+            "response": "好 的"
+          }
+        ],
+        "long_digit_sequence_positive": [
+          {
+            "row": 913,
+            "response": "547709739348 您 看 一下 哦"
+          },
+          {
+            "row": 953,
+            "response": "9890566431959"
+          },
+          {
+            "row": 1619,
+            "response": "黄色 的 纯棉 的 528690173109"
+          },
+          {
+            "row": 1679,
+            "response": "538876557624539048216967 都 很 好吃 的 哦"
+          },
+          {
+            "row": 1715,
+            "response": "44265219693"
+          }
+        ]
+      },
+      "lengths": {
+        "field_count": {
+          "min": 3,
+          "mean": 7.48,
+          "p50": 5,
+          "p95": 17,
+          "p99": 29,
+          "max": 113
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 5.48,
+          "p50": 3,
+          "p95": 15,
+          "p99": 27,
+          "max": 111
+        },
+        "utterance_words": {
+          "min": 1,
+          "mean": 6.99,
+          "p50": 5,
+          "p95": 19,
+          "p99": 34,
+          "max": 94
+        },
+        "response_words": {
+          "min": 1,
+          "mean": 7.81,
+          "p50": 5,
+          "p95": 24,
+          "p99": 41,
+          "max": 115
+        },
+        "positive_response_words": {
+          "min": 1,
+          "mean": 7.75,
+          "p50": 5,
+          "p95": 24,
+          "p99": 41,
+          "max": 115
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 174,
+        "positive_duplicate_context_extra_rows": 277,
+        "positive_duplicate_output_extra_rows": 1696,
+        "positive_unique_contexts": 4723,
+        "positive_unique_outputs": 3304
+      }
+    },
+    "test": {
+      "path": "E-commerce dataset/test.txt",
+      "rows": 10000,
+      "bad_rows": 0,
+      "labels": {
+        "1": 1000,
+        "0": 9000
+      },
+      "empty_fields": 0,
+      "positive_rows": 1000,
+      "negative_rows": 9000,
+      "context_turns_gt_max_turns": 1460,
+      "short_positive_response_words_le_2": 148,
+      "long_digit_sequence_positive": 17,
+      "examples": {
+        "short_positive_response": [
+          {
+            "row": 71,
+            "response": "您好"
+          },
+          {
+            "row": 131,
+            "response": "放心 哦"
+          },
+          {
+            "row": 141,
+            "response": "可以 哦"
+          },
+          {
+            "row": 151,
+            "response": "不用 的"
+          },
+          {
+            "row": 371,
+            "response": "不 客气"
+          }
+        ],
+        "long_digit_sequence_positive": [
+          {
+            "row": 1761,
+            "response": "521521942026 亲亲 可以 拍 这个 里面 的 哦 一样 的 产品 呢 应该 是 那个 没 改过来 呢"
+          },
+          {
+            "row": 2351,
+            "response": "525873142019"
+          },
+          {
+            "row": 2801,
+            "response": "520383626644"
+          },
+          {
+            "row": 3091,
+            "response": "淘宝 上 发货 要 我们 这边 点掉 的 最近 单太多 了 都 在 打包 没人点 了 9890744168764 发 的 邮政 的"
+          },
+          {
+            "row": 3231,
+            "response": "您好 纯棉 1020 厘米 528690173109 纯棉 1520 厘米"
+          }
+        ]
+      },
+      "lengths": {
+        "field_count": {
+          "min": 3,
+          "mean": 7.64,
+          "p50": 5,
+          "p95": 17,
+          "p99": 31,
+          "max": 51
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 5.64,
+          "p50": 3,
+          "p95": 15,
+          "p99": 29,
+          "max": 49
+        },
+        "utterance_words": {
+          "min": 1,
+          "mean": 7.11,
+          "p50": 5,
+          "p95": 20,
+          "p99": 34,
+          "max": 100
+        },
+        "response_words": {
+          "min": 1,
+          "mean": 10.67,
+          "p50": 9,
+          "p95": 26,
+          "p99": 42,
+          "max": 116
+        },
+        "positive_response_words": {
+          "min": 1,
+          "mean": 8.06,
+          "p50": 5,
+          "p95": 25,
+          "p99": 41,
+          "max": 71
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 20,
+        "positive_duplicate_context_extra_rows": 31,
+        "positive_duplicate_output_extra_rows": 233,
+        "positive_unique_contexts": 969,
+        "positive_unique_outputs": 767
+      }
+    }
+  },
+  "alpaca": {
+    "train": {
+      "path": "converted/ecommerce_train_alpaca.json",
+      "rows": 500000,
+      "schema_invalid": 0,
+      "empty_instruction": 0,
+      "empty_input": 0,
+      "empty_output": 0,
+      "placeholder_output": 0,
+      "control_chars": 2,
+      "url_or_web_ref": 0,
+      "merged_instruction_pattern": 0,
+      "long_digit_sequence": 98759,
+      "short_output_chars_le_4": 177679,
+      "overlong_input_chars_gt_2048": 0,
+      "overlong_output_chars_gt_512": 0,
+      "examples": {
+        "long_digit_sequence": [
+          {
+            "row": 1,
+            "input": "对话上下文：\\n第1轮：538405926243买二份有没有少点呀",
+            "output": "亲亲真的不好意思我们已经是优惠价了呢小本生意请亲谅解"
+          },
+          {
+            "row": 10,
+            "input": "对话上下文：\\n第1轮：每一样都要点要二百个",
+            "output": "单个的话价格都是最低了哦都是亏本促销的只是为了前期冲销量的548881602868547107612966547393486364547259785739这款单买可以再便宜鲜肉蜜枣豆沙最低53蛋黄肉粽最低63元哦"
+          },
+          {
+            "row": 14,
+            "input": "对话上下文：\\n第1轮：亲\\n第2轮：您好\\n第3轮：我的东西少了很多啊\\n第4轮：应该是分包发的稍等我查下呢\\n第5轮：好\\n第6轮：972171389843297200789513322个包裹哦亲\\n第7轮：为什么发保定啊我就在天...",
+            "output": "应该这两天会到的这个会联系下快递"
+          },
+          {
+            "row": 28,
+            "input": "对话上下文：\\n第1轮：原味的没有25公斤的吗\\n第2轮：原味的目前只有1斤装的客官\\n第3轮：我怀孕呢有点不敢吃其他味的\\n第4轮：建议您买原味的原味的现在是活动价格哦才18一斤很优惠的\\n第5轮：可以先买两袋来试试吗\\n第6轮：孕...",
+            "output": "好的客官您下单我帮您核对一下地址"
+          },
+          {
+            "row": 32,
+            "input": "对话上下文：\\n第1轮：538832022583\\n第2轮：您好\\n第3轮：这种有没有大尺寸啊",
+            "output": "1820"
+          }
+        ],
+        "short_output": [
+          {
+            "row": 5,
+            "output": "好吃的"
+          },
+          {
+            "row": 11,
+            "output": "好的"
+          },
+          {
+            "row": 18,
+            "output": "不会的呢"
+          },
+          {
+            "row": 21,
+            "output": "对的亲"
+          },
+          {
+            "row": 23,
+            "output": "好呢"
+          }
+        ],
+        "control_chars": [
+          {
+            "row": 86474
+          },
+          {
+            "row": 233183
+          }
+        ]
+      },
+      "lengths": {
+        "instruction_chars": {
+          "min": 42,
+          "mean": 42.0,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42,
+          "max": 42
+        },
+        "input_chars": {
+          "min": 12,
+          "mean": 81.43,
+          "p50": 63,
+          "p95": 197,
+          "p99": 264,
+          "max": 534
+        },
+        "output_chars": {
+          "min": 1,
+          "mean": 12.14,
+          "p50": 7,
+          "p95": 40,
+          "p99": 67,
+          "max": 344
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 4.64,
+          "p50": 3,
+          "p95": 10,
+          "p99": 10,
+          "max": 10
+        },
+        "output_lines": {
+          "min": 1,
+          "mean": 1.0,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 115909,
+        "duplicate_input_output_pair_extra_rows": 115909,
+        "duplicate_input_extra_rows": 127799,
+        "duplicate_output_extra_rows": 390986,
+        "unique_inputs": 372201,
+        "unique_outputs": 109014
+      }
+    },
+    "dev": {
+      "path": "converted/ecommerce_dev_alpaca.json",
+      "rows": 5000,
+      "schema_invalid": 0,
+      "empty_instruction": 0,
+      "empty_input": 0,
+      "empty_output": 0,
+      "placeholder_output": 0,
+      "control_chars": 0,
+      "url_or_web_ref": 0,
+      "merged_instruction_pattern": 0,
+      "long_digit_sequence": 949,
+      "short_output_chars_le_4": 1792,
+      "overlong_input_chars_gt_2048": 0,
+      "overlong_output_chars_gt_512": 0,
+      "examples": {
+        "short_output": [
+          {
+            "row": 1,
+            "output": "不客气哦"
+          },
+          {
+            "row": 3,
+            "output": "在的客官"
+          },
+          {
+            "row": 8,
+            "output": "稍等"
+          },
+          {
+            "row": 10,
+            "output": "不客气哦"
+          },
+          {
+            "row": 11,
+            "output": "好的"
+          }
+        ],
+        "long_digit_sequence": [
+          {
+            "row": 4,
+            "input": "对话上下文：\\n第1轮：520401029636\\n第2轮：您好\\n第3轮：亲这个湿巾是24912包我没看错价格吧\\n第4轮：对的亲25片一包\\n第5轮：这个质量怎么样这么便宜",
+            "output": "质量不错的呢"
+          },
+          {
+            "row": 9,
+            "input": "对话上下文：\\n第1轮：538832022583\\n第2轮：您好\\n第3轮：棉柔巾怎么好几种啊那种好呢",
+            "output": "新生儿的话建议纯棉的"
+          },
+          {
+            "row": 15,
+            "input": "对话上下文：\\n第1轮：有PP湿巾吗\\n第2轮：有的亲我们的湿巾都可以擦的536534099634\\n第3轮：擦PP专用的没有吗",
+            "output": "都是的"
+          },
+          {
+            "row": 22,
+            "input": "对话上下文：\\n第1轮：是的\\n第2轮：店铺优惠券就5块啊\\n第3轮：是的\\n第4轮：你算算我买40个是366元366是最便宜了吗\\n第5轮：亲还送您一套茶具哦\\n第6轮：什么茶具\\n第7轮：537880365077这种哦\\n第8轮：...",
+            "output": "好的刚得知送完了但是答应亲了我还是送您一套"
+          },
+          {
+            "row": 32,
+            "input": "对话上下文：\\n第1轮：530812620324\\n第2轮：有没实惠点的我也是做茶的\\n第3轮：没有哦532966648692就只有这个了\\n第4轮：好的谢谢\\n第5轮：客气啦\\n第6轮：亲在\\n第7轮：在的哦\\n第8轮：帮我看看一共...",
+            "output": "嗯"
+          }
+        ]
+      },
+      "lengths": {
+        "instruction_chars": {
+          "min": 42,
+          "mean": 42.0,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42,
+          "max": 42
+        },
+        "input_chars": {
+          "min": 12,
+          "mean": 81.36,
+          "p50": 63,
+          "p95": 198,
+          "p99": 263,
+          "max": 466
+        },
+        "output_chars": {
+          "min": 1,
+          "mean": 11.92,
+          "p50": 7,
+          "p95": 39,
+          "p99": 67,
+          "max": 193
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 4.65,
+          "p50": 3,
+          "p95": 10,
+          "p99": 10,
+          "max": 10
+        },
+        "output_lines": {
+          "min": 1,
+          "mean": 1.0,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 173,
+        "duplicate_input_output_pair_extra_rows": 173,
+        "duplicate_input_extra_rows": 281,
+        "duplicate_output_extra_rows": 1696,
+        "unique_inputs": 4719,
+        "unique_outputs": 3304
+      }
+    },
+    "test": {
+      "path": "converted/ecommerce_test_alpaca.json",
+      "rows": 1000,
+      "schema_invalid": 0,
+      "empty_instruction": 0,
+      "empty_input": 0,
+      "empty_output": 0,
+      "placeholder_output": 0,
+      "control_chars": 0,
+      "url_or_web_ref": 0,
+      "merged_instruction_pattern": 0,
+      "long_digit_sequence": 199,
+      "short_output_chars_le_4": 324,
+      "overlong_input_chars_gt_2048": 0,
+      "overlong_output_chars_gt_512": 0,
+      "examples": {
+        "long_digit_sequence": [
+          {
+            "row": 3,
+            "input": "对话上下文：\\n第1轮：538872953711是纸皮核桃吗\\n第2轮：是的哦\\n第3轮：发的是特级吗\\n第4轮：什么意思\\n第5轮：核桃不是有大小吗我要送人去买10斤人在吗",
+            "output": "一般直径在3-5cm"
+          },
+          {
+            "row": 7,
+            "input": "对话上下文：\\n第1轮：525873142019\\n第2轮：恩恩\\n第3轮：这个价格不对呀",
+            "output": "亲拍下多少金额呢"
+          },
+          {
+            "row": 9,
+            "input": "对话上下文：\\n第1轮：这个是纯棉的吧\\n第2轮：无纺布的哦\\n第3轮：哪个是纯棉的\\n第4轮：528690173109\\n第5轮：无纺布和纯棉什么区别",
+            "output": "无纺布和纯棉差不多软就吸水慢一点性价比要比纯棉的要高很多适合大量使用无纺布的优点易展开"
+          },
+          {
+            "row": 15,
+            "input": "对话上下文：\\n第1轮：543526374545\\n第2轮：您好\\n第3轮：这个湿巾可以擦了乳头直接给宝宝喂奶吗",
+            "output": "可以哦"
+          },
+          {
+            "row": 19,
+            "input": "对话上下文：\\n第1轮：528690173109这是大得嘛\\n第2轮：是的亲\\n第3轮：厚吗\\n第4轮：普通厚度哦\\n第5轮：我已经关注了\\n第6轮：要拍二份才有送哦\\n第7轮：我拍了你看看\\n第8轮：亲订单价格已经改好可以付款啦\\n...",
+            "output": "亲订单价格已经改好可以付款啦"
+          }
+        ],
+        "short_output": [
+          {
+            "row": 8,
+            "output": "您好"
+          },
+          {
+            "row": 14,
+            "output": "放心哦"
+          },
+          {
+            "row": 15,
+            "output": "可以哦"
+          },
+          {
+            "row": 16,
+            "output": "不用的"
+          },
+          {
+            "row": 17,
+            "output": "好的呢"
+          }
+        ]
+      },
+      "lengths": {
+        "instruction_chars": {
+          "min": 42,
+          "mean": 42.0,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42,
+          "max": 42
+        },
+        "input_chars": {
+          "min": 12,
+          "mean": 84.28,
+          "p50": 66,
+          "p95": 199,
+          "p99": 260,
+          "max": 476
+        },
+        "output_chars": {
+          "min": 1,
+          "mean": 12.39,
+          "p50": 8,
+          "p95": 40,
+          "p99": 66,
+          "max": 114
+        },
+        "context_turns": {
+          "min": 1,
+          "mean": 4.75,
+          "p50": 3,
+          "p95": 10,
+          "p99": 10,
+          "max": 10
+        },
+        "output_lines": {
+          "min": 1,
+          "mean": 1.0,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "duplicates": {
+        "exact_duplicate_extra_rows": 17,
+        "duplicate_input_output_pair_extra_rows": 17,
+        "duplicate_input_extra_rows": 31,
+        "duplicate_output_extra_rows": 233,
+        "unique_inputs": 969,
+        "unique_outputs": 767
+      }
+    }
+  },
+  "cross_split": {
+    "train_vs_dev": {
+      "exact_overlap": 1718,
+      "input_output_pair_overlap": 1718,
+      "input_overlap": 1718,
+      "output_overlap": 2887
+    },
+    "train_vs_test": {
+      "exact_overlap": 363,
+      "input_output_pair_overlap": 363,
+      "input_overlap": 371,
+      "output_overlap": 676
+    },
+    "dev_vs_test": {
+      "exact_overlap": 26,
+      "input_output_pair_overlap": 26,
+      "input_overlap": 30,
+      "output_overlap": 141
+    }
+  }
+}

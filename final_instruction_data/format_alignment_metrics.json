@@ -1,0 +1,215 @@
+{
+  "splits": {
+    "train": {
+      "split": "train",
+      "input_rows": 378336,
+      "dropped": {
+        "output_copied_in_input": 1212,
+        "no_valid_context": 712,
+        "empty_output": 61
+      },
+      "short_output_len_le_4": 122602,
+      "long_output_len_gt_512": 0,
+      "input_output_duplicates_removed": 75,
+      "output_rows_before_cross_split": 376276,
+      "dropped_total_before_dedupe": 1985,
+      "rows_before_dedupe": 376351,
+      "turn_count_summary": {
+        "min": 1,
+        "mean": 4.56,
+        "p50": 3,
+        "p95": 10,
+        "max": 10
+      },
+      "input_length_summary": {
+        "min": 12,
+        "mean": 78.22,
+        "p50": 61,
+        "p95": 185,
+        "max": 531
+      },
+      "output_length_summary": {
+        "min": 1,
+        "mean": 12.26,
+        "p50": 8,
+        "p95": 39,
+        "max": 316
+      },
+      "final_rows": 376265
+    },
+    "dev": {
+      "split": "dev",
+      "input_rows": 4754,
+      "dropped": {
+        "no_valid_context": 17,
+        "output_copied_in_input": 12
+      },
+      "short_output_len_le_4": 1575,
+      "long_output_len_gt_512": 0,
+      "input_output_duplicates_removed": 1,
+      "output_rows_before_cross_split": 4724,
+      "dropped_total_before_dedupe": 29,
+      "rows_before_dedupe": 4725,
+      "turn_count_summary": {
+        "min": 1,
+        "mean": 4.71,
+        "p50": 3,
+        "p95": 10,
+        "max": 10
+      },
+      "input_length_summary": {
+        "min": 12,
+        "mean": 80.7,
+        "p50": 63,
+        "p95": 195,
+        "max": 466
+      },
+      "output_length_summary": {
+        "min": 1,
+        "mean": 12.03,
+        "p50": 8,
+        "p95": 38,
+        "max": 159
+      },
+      "final_rows": 4724
+    },
+    "test": {
+      "split": "test",
+      "input_rows": 970,
+      "dropped": {
+        "output_copied_in_input": 4,
+        "no_valid_context": 4
+      },
+      "short_output_len_le_4": 301,
+      "long_output_len_gt_512": 0,
+      "input_output_duplicates_removed": 0,
+      "output_rows_before_cross_split": 962,
+      "dropped_total_before_dedupe": 8,
+      "rows_before_dedupe": 962,
+      "turn_count_summary": {
+        "min": 1,
+        "mean": 4.73,
+        "p50": 3,
+        "p95": 10,
+        "max": 10
+      },
+      "input_length_summary": {
+        "min": 12,
+        "mean": 82.37,
+        "p50": 64,
+        "p95": 190,
+        "max": 476
+      },
+      "output_length_summary": {
+        "min": 1,
+        "mean": 12.24,
+        "p50": 8,
+        "p95": 38,
+        "max": 114
+      },
+      "final_rows": 962
+    }
+  },
+  "cross_split_removed": {
+    "drop_dev_overlapping_test": 0,
+    "drop_train_overlapping_dev_or_test": 11
+  },
+  "recheck": {
+    "schema": {
+      "train": {
+        "schema_invalid": 0,
+        "empty_input": 0,
+        "empty_output": 0,
+        "exact_duplicate_extra": 0,
+        "input_output_duplicate_extra": 0
+      },
+      "dev": {
+        "schema_invalid": 0,
+        "empty_input": 0,
+        "empty_output": 0,
+        "exact_duplicate_extra": 0,
+        "input_output_duplicate_extra": 0
+      },
+      "test": {
+        "schema_invalid": 0,
+        "empty_input": 0,
+        "empty_output": 0,
+        "exact_duplicate_extra": 0,
+        "input_output_duplicate_extra": 0
+      }
+    },
+    "cross_split": {
+      "train_vs_dev": {
+        "input_output_overlap": 0
+      },
+      "train_vs_test": {
+        "input_output_overlap": 0
+      },
+      "dev_vs_test": {
+        "input_output_overlap": 0
+      }
+    }
+  },
+  "samples": [
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：我查下哦\n第2轮：嗯稍微快点我有事\n第3轮：嗯嗯好的亲这个洗衣液是之前拒收的后来给亲补发的湿巾当时也拒收了吗\n第4轮：那单都拒收啦\n第5轮：好的湿巾给亲补发\n第6轮：湿巾我也么拿呀都是洗手液\n第7轮：亲当时以为湿巾您收下了呢\n第8轮：好吧那这单我拿走啦\n第9轮：补发的只有洗衣液没有湿巾哦但是亲全部拒收了吗当时\n第10轮：是呀你最好和快递公司核实下怎么处理我看那坏箱子还在",
+      "output": "嗯嗯好的湿巾给亲再补发哦亲不好意思"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：可以的呢\n第2轮：恩恩\n第3轮：手口屁股都可用\n第4轮：可以的亲\n第5轮：恩恩\n第6轮：这个便宜点是没有盖子\n第7轮：对的不带塑料盖\n第8轮：就是贴起来而已",
+      "output": "对的"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：跟这个有什么区别\n第2轮：这款是纯棉的哦\n第3轮：无纺布是啥做的啊",
+      "output": "没有纯棉的柔软"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：您好\n第2轮：你好\n第3轮：亲这款是小棉柔\n第4轮：这两款有什么区别",
+      "output": "尺寸的区别"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：就放我家门口了\n第2轮：好的我让快递上门取\n第3轮：有通知快递了吗",
+      "output": "通知过了等快递回复哦"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：我是天津的大概几天能到\n第2轮：发货后35天到哦\n第3轮：好吧我现在拍\n第4轮：好的呢今天发货哦\n第5轮：立即购买咋是179",
+      "output": "帮您改一下价哦请您稍等第二盒开始都是299元了哦"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：发的那个快递\n第2轮：韵达邮政EMS仓库按收件地址：<地址>\n第3轮：好",
+      "output": "嗯嗯亲"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：好的亲\n第2轮：小孩的浴巾也没有105105这么大呀才8181\n第3轮：亲拍的图片看不清哦\n第4轮：就是我拍的尺寸的照片\n第5轮：亲尺上面的标看不清楚哦亲两条长度一样吗\n第6轮：恩一样\n第7轮：要不亲退回来我们收到量下吧亲的图片看不清楚呢\n第8轮：运费你们负责吗\n第9轮：收到确定是尺寸有问题运费会退亲可以订到上申请退货退款有运费险\n第10轮：嗯",
+      "output": "亲是按这样量的吗这款有弹性的测量会有误差哦"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：您好\n第2轮：发什么快递\n第3轮：韵达邮政EMS仓库按收件地址：<地址>\n第4轮：下单后多久发货\n第5轮：活动期间72小时内发货正常付款时间在15:00之前的订单当天发货15:00之后的订单次日发货最晚不超过72小时哦亲收到商品后请先验货再签收包裹破损可直接拒收收到后有任何不满意请及时联系我们哦\n第6轮：EMS和邮政一样吗",
+      "output": "都是邮局的"
+    },
+    {
+      "split": "train",
+      "instruction": "你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服场景的回复。",
+      "input": "对话上下文：\n第1轮：您好99元与109元的茶刀是大号与小号吗",
+      "output": "2016年明前安吉白茶50g到货哦"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "split_reports": {
+    "train": {
+      "split": "train",
+      "input_rows": 500000,
+      "drop_null_fields": 0,
+      "drop_empty_fields": 0,
+      "drop_placeholder_output": 0,
+      "sensitive_replacements": {
+        "long_digit_id": 116211,
+        "address_field": 34059,
+        "name_field": 1836,
+        "account": 595,
+        "landline": 456,
+        "phone": 21,
+        "id_card": 22
+      },
+      "drop_empty_after_desensitize": 1996,
+      "marked_short_output_len_le_1": 2565,
+      "drop_exact_duplicates": 117634,
+      "drop_input_output_duplicates": 0,
+      "output_rows_before_cross_split": 380370,
+      "unique_inputs": 367573,
+      "unique_outputs": 107526,
+      "short_output_len_le_4": 123418,
+      "long_input_len_gt_2048": 0,
+      "long_output_len_gt_512": 0,
+      "final_rows": 378336
+    },
+    "dev": {
+      "split": "dev",
+      "input_rows": 5000,
+      "drop_null_fields": 0,
+      "drop_empty_fields": 0,
+      "drop_placeholder_output": 0,
+      "sensitive_replacements": {
+        "long_digit_id": 1109,
+        "address_field": 334,
+        "name_field": 19,
+        "account": 8,
+        "landline": 5
+      },
+      "drop_empty_after_desensitize": 17,
+      "marked_short_output_len_le_1": 33,
+      "drop_exact_duplicates": 208,
+      "drop_input_output_duplicates": 0,
+      "output_rows_before_cross_split": 4775,
+      "unique_inputs": 4658,
+      "unique_outputs": 3276,
+      "short_output_len_le_4": 1603,
+      "long_input_len_gt_2048": 0,
+      "long_output_len_gt_512": 0,
+      "final_rows": 4754
+    },
+    "test": {
+      "split": "test",
+      "input_rows": 1000,
+      "drop_null_fields": 0,
+      "drop_empty_fields": 0,
+      "drop_placeholder_output": 0,
+      "sensitive_replacements": {
+        "long_digit_id": 243,
+        "address_field": 73,
+        "landline": 1,
+        "name_field": 1
+      },
+      "drop_empty_after_desensitize": 7,
+      "marked_short_output_len_le_1": 4,
+      "drop_exact_duplicates": 23,
+      "drop_input_output_duplicates": 0,
+      "output_rows_before_cross_split": 970,
+      "unique_inputs": 953,
+      "unique_outputs": 758,
+      "short_output_len_le_4": 303,
+      "long_input_len_gt_2048": 0,
+      "long_output_len_gt_512": 0,
+      "final_rows": 970
+    }
+  },
+  "cross_split": {
+    "drop_dev_overlapping_test": 21,
+    "drop_train_overlapping_dev_or_test": 2034
+  },
+  "output_dir": "cleaned",
+  "output_format": "json"
+}

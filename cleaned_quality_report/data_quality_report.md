@@ -8,9 +8,9 @@
 
 | split | rows | schema invalid | empty output | unique inputs | unique outputs | input chars | output chars |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| train | 378336 | 0 | 0 | 365761 | 107327 | min=11, mean=78.84, p50=61, p95=186, p99=250, max=531 | min=1, mean=12.29, p50=8, p95=40, p99=67, max=316 |
-| dev | 4754 | 0 | 0 | 4654 | 3275 | min=11, mean=81.04, p50=63, p95=195, p99=260, max=466 | min=1, mean=12.03, p50=8, p95=38, p99=66, max=159 |
-| test | 970 | 0 | 0 | 953 | 758 | min=11, mean=82.78, p50=64, p95=190, p99=257, max=476 | min=1, mean=12.27, p50=8, p95=39, p99=63, max=114 |
+| train | 378336 | 0 | 0 | 365750 | 107326 | min=11, mean=78.83, p50=61, p95=186, p99=250, max=531 | min=1, mean=12.28, p50=8, p95=39, p99=67, max=316 |
+| dev | 4754 | 0 | 0 | 4654 | 3275 | min=11, mean=81.03, p50=63, p95=195, p99=260, max=466 | min=1, mean=12.03, p50=8, p95=38, p99=66, max=159 |
+| test | 970 | 0 | 0 | 953 | 758 | min=11, mean=82.76, p50=64, p95=190, p99=257, max=476 | min=1, mean=12.27, p50=8, p95=39, p99=63, max=114 |
 
 ## 4. 主要质量问题
 
@@ -24,7 +24,7 @@
 
 | comparison | exact overlap | input-output overlap | input overlap | output overlap |
 | --- | ---: | ---: | ---: | ---: |
-| train_vs_dev | 0 | 0 | 189 | 2698 |
+| train_vs_dev | 0 | 0 | 190 | 2698 |
 | train_vs_test | 0 | 0 | 52 | 634 |
 | dev_vs_test | 0 | 0 | 21 | 141 |
 

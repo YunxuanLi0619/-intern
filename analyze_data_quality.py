@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """Generate data exploration and quality reports for DUA and Alpaca-style data."""
 
 from __future__ import annotations
@@ -13,9 +14,41 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
+CONTROL_CHARS = "".join(chr(code) for code in [*range(0, 9), 11, 12, *range(14, 32), 127])
+REPLACEMENT_CHAR = chr(0xFFFD)
+COMMON_MOJIBAKE_TOKEN = "".join(chr(code) for code in (38175, 26020, 25335))
+
 URL_RE = re.compile(r"https?://|www\.", re.I)
 LONG_DIGIT_RE = re.compile(r"\d{8,}")
-CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+CONTROL_RE = re.compile("[" + re.escape(CONTROL_CHARS) + "]")
+ESCAPED_CODE_RE = re.compile(r"\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})")
+PUNCT_SPACE_RE = re.compile(r"[\s，。！？、,.!?;；:：~～\"'“”‘’（）()\[\]{}<>《》]+")
+LOW_INFO_REPLIES = {
+    "好",
+    "好的",
+    "好滴",
+    "嗯",
+    "嗯嗯",
+    "恩",
+    "恩恩",
+    "哦",
+    "哦哦",
+    "是的",
+    "是",
+    "可以",
+    "可以的",
+    "行",
+    "亲",
+    "亲亲",
+    "在",
+    "在的",
+    "不客气",
+    "谢谢",
+    "好的亲",
+    "好的哦",
+    "好的呢",
+    "嗯嗯亲",
+}
 MERGED_INSTRUCTION_RE = re.compile(
     r"(?:^|\n)\s*(?:#+\s*)?\d*\.?\s*(Instruction|Input|Output)\s*:",
     re.I,
@@ -66,6 +99,39 @@ def numeric_summary(values: Iterable[int]) -> dict[str, Any]:
         "p99": pct(vals, 0.99),
         "max": vals[-1],
     }
+
+
+def ratio(count: int, total: int) -> float:
+    return round(count / total, 6) if total else 0.0
+
+
+def normalize_reply(text: str) -> str:
+    return PUNCT_SPACE_RE.sub("", text).lower()
+
+
+def is_low_info_reply(text: str) -> bool:
+    normalized = normalize_reply(text)
+    return normalized in LOW_INFO_REPLIES or len(normalized) <= 1
+
+
+def contains_garbled_text(text: str) -> bool:
+    """Detect common mojibake markers without placing mojibake-looking text in reports."""
+
+    return (
+        REPLACEMENT_CHAR in text
+        or COMMON_MOJIBAKE_TOKEN in text
+        or ESCAPED_CODE_RE.search(text) is not None
+    )
+
+
+def bucket_counter(values: Iterable[int], buckets: list[tuple[str, int | None, int | None]]) -> dict[str, int]:
+    counts = {name: 0 for name, _, _ in buckets}
+    for value in values:
+        for name, lower, upper in buckets:
+            if (lower is None or value >= lower) and (upper is None or value <= upper):
+                counts[name] += 1
+                break
+    return counts
 
 
 def add_example(examples: dict[str, list[dict[str, Any]]], key: str, item: dict[str, Any]) -> None:
@@ -232,17 +298,27 @@ def analyze_dua_split(path: Path, split: str, max_turns: int) -> dict[str, Any]:
         "context_turns_gt_max_turns": 0,
         "short_positive_response_words_le_2": 0,
         "long_digit_sequence_positive": 0,
+        "blank_field_rows": 0,
+        "garbled_rows": 0,
+        "low_info_positive_responses": 0,
         "examples": {},
     }
 
     field_counts: list[int] = []
     context_turns: list[int] = []
+    total_turns_including_response: list[int] = []
     utterance_words: list[int] = []
+    utterance_chars: list[int] = []
     response_words: list[int] = []
+    response_chars: list[int] = []
     positive_response_words: list[int] = []
+    positive_response_chars: list[int] = []
     exact = Counter()
     positive_outputs = Counter()
     positive_contexts = Counter()
+    low_info_outputs = Counter()
+    longest_utterances: list[tuple[int, int, str]] = []
+    longest_responses: list[tuple[int, int, str]] = []
 
     with path.open("r", encoding="utf-8") as f:
         for idx, line in enumerate(f, 1):
@@ -264,22 +340,40 @@ def analyze_dua_split(path: Path, split: str, max_turns: int) -> dict[str, Any]:
 
             if any(not x.strip() for x in parts):
                 stats["empty_fields"] += 1
+                stats["blank_field_rows"] += 1
+                add_example(stats["examples"], "blank_field_rows", {"row": idx, "value": short(row)})
+            if contains_garbled_text(row) or CONTROL_RE.search(row):
+                stats["garbled_rows"] += 1
+                add_example(stats["examples"], "garbled_rows", {"row": idx, "value": short(row)})
             if len(turns) > max_turns:
                 stats["context_turns_gt_max_turns"] += 1
 
             context_turns.append(len(turns))
+            total_turns_including_response.append(len(turns) + 1)
             for turn in turns:
-                utterance_words.append(len(turn.split()))
+                word_len = len(turn.split())
+                char_len = len(normalize_reply(turn))
+                utterance_words.append(word_len)
+                utterance_chars.append(char_len)
+                longest_utterances.append((char_len, idx, turn))
             rw = len(response.split())
+            rc = len(normalize_reply(response))
             response_words.append(rw)
+            response_chars.append(rc)
+            longest_responses.append((rc, idx, response))
 
             if label == "1":
                 positive_contexts[tuple(turns)] += 1
                 positive_outputs[response] += 1
                 positive_response_words.append(rw)
+                positive_response_chars.append(rc)
                 if rw <= 2:
                     stats["short_positive_response_words_le_2"] += 1
                     add_example(stats["examples"], "short_positive_response", {"row": idx, "response": response})
+                if is_low_info_reply(response):
+                    stats["low_info_positive_responses"] += 1
+                    low_info_outputs[normalize_reply(response)] += 1
+                    add_example(stats["examples"], "low_info_positive_response", {"row": idx, "response": response})
                 if LONG_DIGIT_RE.search(response):
                     stats["long_digit_sequence_positive"] += 1
                     add_example(
@@ -289,12 +383,56 @@ def analyze_dua_split(path: Path, split: str, max_turns: int) -> dict[str, Any]:
                     )
 
     stats["labels"] = dict(stats["labels"])
+    longest_utterances = sorted(longest_utterances, reverse=True)[:5]
+    longest_responses = sorted(longest_responses, reverse=True)[:5]
     stats["lengths"] = {
         "field_count": numeric_summary(field_counts),
         "context_turns": numeric_summary(context_turns),
+        "total_turns_including_response": numeric_summary(total_turns_including_response),
         "utterance_words": numeric_summary(utterance_words),
+        "utterance_chars": numeric_summary(utterance_chars),
         "response_words": numeric_summary(response_words),
+        "response_chars": numeric_summary(response_chars),
         "positive_response_words": numeric_summary(positive_response_words),
+        "positive_response_chars": numeric_summary(positive_response_chars),
+    }
+    stats["turn_buckets"] = bucket_counter(
+        context_turns,
+        [
+            ("1", 1, 1),
+            ("2-3", 2, 3),
+            ("4-5", 4, 5),
+            ("6-10", 6, 10),
+            ("11-20", 11, 20),
+            (">20", 21, None),
+        ],
+    )
+    stats["quality_ratios"] = {
+        "blank_field_row_ratio": ratio(stats["blank_field_rows"], stats["rows"]),
+        "garbled_row_ratio": ratio(stats["garbled_rows"], stats["rows"]),
+        "long_digit_positive_ratio": ratio(stats["long_digit_sequence_positive"], stats["positive_rows"]),
+        "short_positive_response_ratio": ratio(stats["short_positive_response_words_le_2"], stats["positive_rows"]),
+        "low_info_positive_response_ratio": ratio(stats["low_info_positive_responses"], stats["positive_rows"]),
+    }
+    stats["extreme_examples"] = {
+        "longest_utterances": [
+            {"row": row_idx, "chars": char_len, "text": short(text, 180)}
+            for char_len, row_idx, text in longest_utterances
+        ],
+        "longest_responses": [
+            {"row": row_idx, "chars": char_len, "text": short(text, 180)}
+            for char_len, row_idx, text in longest_responses
+        ],
+    }
+    stats["high_frequency_outputs"] = {
+        "top_positive_outputs": [
+            {"response": response, "count": count}
+            for response, count in positive_outputs.most_common(20)
+        ],
+        "top_low_info_outputs": [
+            {"response": response, "count": count}
+            for response, count in low_info_outputs.most_common(20)
+        ],
     }
     stats["duplicates"] = {
         "exact_duplicate_extra_rows": sum(c - 1 for c in exact.values() if c > 1),
@@ -351,6 +489,39 @@ def render_report(metrics: dict[str, Any]) -> str:
 
     if metrics.get("dua"):
         lines.append("## 2. 原始 DUA 数据探查")
+        lines.append("")
+        lines.append("### 2.1 轮数与长度深度指标")
+        lines.append("")
+        lines.append("| split | total turns incl. response | utterance chars | response chars | turn buckets |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for split, stat in metrics["dua"].items():
+            lines.append(
+                f"| {split} | {fmt_summary(stat['lengths']['total_turns_including_response'])} | "
+                f"{fmt_summary(stat['lengths']['utterance_chars'])} | "
+                f"{fmt_summary(stat['lengths']['response_chars'])} | "
+                f"{stat['turn_buckets']} |"
+            )
+        lines.append("")
+        lines.append("### 2.2 空白、乱码与低信息回复占比")
+        lines.append("")
+        lines.append("| split | blank rows | blank ratio | garbled rows | garbled ratio | low-info positive replies | low-info ratio |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for split, stat in metrics["dua"].items():
+            ratios = stat["quality_ratios"]
+            lines.append(
+                f"| {split} | {stat['blank_field_rows']} | {ratios['blank_field_row_ratio']:.4%} | "
+                f"{stat['garbled_rows']} | {ratios['garbled_row_ratio']:.4%} | "
+                f"{stat['low_info_positive_responses']} | {ratios['low_info_positive_response_ratio']:.4%} |"
+            )
+        lines.append("")
+        lines.append("### 2.3 高频低信息回复 Top 10")
+        lines.append("")
+        lines.append("| split | replies |")
+        lines.append("| --- | --- |")
+        for split, stat in metrics["dua"].items():
+            top = stat["high_frequency_outputs"]["top_low_info_outputs"][:10]
+            top_text = ", ".join(f"{item['response']}:{item['count']}" for item in top) or "无"
+            lines.append(f"| {split} | {top_text} |")
         lines.append("")
         lines.append("| split | rows | bad rows | labels | positive rows | context turns | positive response words | duplicate rows |")
         lines.append("| --- | ---: | ---: | --- | ---: | --- | --- | ---: |")

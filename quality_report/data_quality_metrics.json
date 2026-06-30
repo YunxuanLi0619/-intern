@@ -14,6 +14,9 @@
       "context_turns_gt_max_turns": 137544,
       "short_positive_response_words_le_2": 85706,
       "long_digit_sequence_positive": 7044,
+      "blank_field_rows": 0,
+      "garbled_rows": 4,
+      "low_info_positive_responses": 68372,
       "examples": {
         "short_positive_response": [
           {
@@ -58,6 +61,46 @@
             "row": 1201,
             "response": "520401029636"
           }
+        ],
+        "low_info_positive_response": [
+          {
+            "row": 21,
+            "response": "好 的"
+          },
+          {
+            "row": 61,
+            "response": "好 的 亲"
+          },
+          {
+            "row": 69,
+            "response": "好 的"
+          },
+          {
+            "row": 83,
+            "response": "嗯 嗯 亲"
+          },
+          {
+            "row": 95,
+            "response": "可以 的"
+          }
+        ],
+        "garbled_rows": [
+          {
+            "row": 172947,
+            "value": "1\t你好 问下 有 夹子 送 吗\t有 的 亲\t送 几个 呀\t每箱 一个\t那 7 个 ‘ \b 好 的 谢谢 了 这么 早 打扰 了\t不 客气 的 亲"
+          },
+          {
+            "row": 172948,
+            "value": "0\t你好 问下 有 夹子 送 吗\t有 的 亲\t送 几个 呀\t每箱 一个\t那 7 个 ‘ \b 好 的 谢谢 了 这么 早 打扰 了\t亲请 核对 下 订单 哦"
+          },
+          {
+            "row": 466365,
+            "value": "1\t怎么 还 不 发货 明天 再 不发 我 要 退款 了 \b\t亲亲 拍下 后 35 天 发货 哦 有 货 的 哦"
+          },
+          {
+            "row": 466366,
+            "value": "0\t怎么 还 不 发货 明天 再 不发 我 要 退款 了 \b\t好 的 呢 送 您 一个 粽子 含量 成份 100 纯 关心 配料 甜蜜 快乐 开心 宽容 忠诚 = 幸福 保质期 一辈子 保存 方法 珍惜"
+          }
         ]
       },
       "lengths": {
@@ -77,6 +120,14 @@
           "p99": 29,
           "max": 119
         },
+        "total_turns_including_response": {
+          "min": 2,
+          "mean": 6.51,
+          "p50": 4,
+          "p95": 16,
+          "p99": 30,
+          "max": 120
+        },
         "utterance_words": {
           "min": 1,
           "mean": 7.02,
@@ -84,6 +135,14 @@
           "p95": 20,
           "p99": 34,
           "max": 207
+        },
+        "utterance_chars": {
+          "min": 0,
+          "mean": 11.23,
+          "p50": 8,
+          "p95": 31,
+          "p99": 56,
+          "max": 340
         },
         "response_words": {
           "min": 1,
@@ -93,6 +152,14 @@
           "p99": 41,
           "max": 207
         },
+        "response_chars": {
+          "min": 0,
+          "mean": 12.14,
+          "p50": 7,
+          "p95": 40,
+          "p99": 67,
+          "max": 340
+        },
         "positive_response_words": {
           "min": 1,
           "mean": 7.87,
@@ -100,7 +167,252 @@
           "p95": 25,
           "p99": 41,
           "max": 207
+        },
+        "positive_response_chars": {
+          "min": 0,
+          "mean": 12.13,
+          "p50": 7,
+          "p95": 40,
+          "p99": 67,
+          "max": 340
         }
+      },
+      "turn_buckets": {
+        "1": 182194,
+        "2-3": 374408,
+        "4-5": 164680,
+        "6-10": 141174,
+        "11-20": 109716,
+        ">20": 27828
+      },
+      "quality_ratios": {
+        "blank_field_row_ratio": 0.0,
+        "garbled_row_ratio": 4e-06,
+        "long_digit_positive_ratio": 0.014088,
+        "short_positive_response_ratio": 0.171412,
+        "low_info_positive_response_ratio": 0.136744
+      },
+      "extreme_examples": {
+        "longest_utterances": [
+          {
+            "row": 810618,
+            "chars": 340,
+            "text": "亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 发错 了 活动 期..."
+          },
+          {
+            "row": 810617,
+            "chars": 340,
+            "text": "亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 发错 了 活动 期..."
+          },
+          {
+            "row": 779840,
+            "chars": 340,
+            "text": "亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 发错 了 活动 期..."
+          },
+          {
+            "row": 779839,
+            "chars": 340,
+            "text": "亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 发错 了 活动 期..."
+          },
+          {
+            "row": 179042,
+            "chars": 340,
+            "text": "亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 发错 了 活动 期..."
+          }
+        ],
+        "longest_responses": [
+          {
+            "row": 160283,
+            "chars": 340,
+            "text": "亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 亲亲 所有 的 材质 本身 都 是 有 材质 本身 所 散发 出来 的 气味 的 哦 我们 的 产品 都 是 经过 正规 的 检测 保证 安全 亲 可以 放心使用 哦 发错 了 活动 期..."
+          },
+          {
+            "row": 900795,
+            "chars": 277,
+            "text": "02 由 杭州 集 散发 往 嘉兴 分拨 2017 - 06 - 02 快件 已 到达 嘉兴 分拨 扫描 员 是 包再 兴上 一站 是 杭州 集散 2017 - 06 - 02 快件 已 到达 嘉兴 扫描 员 是 黄爱云上 一站 是 嘉兴 分拨 2017 - 06 - 03 由 嘉兴 发 往 嘉兴 紫园 分部 2017 - 06 - 03 快件 已 到..."
+          },
+          {
+            "row": 750350,
+            "chars": 277,
+            "text": "02 由 杭州 集 散发 往 嘉兴 分拨 2017 - 06 - 02 快件 已 到达 嘉兴 分拨 扫描 员 是 包再 兴上 一站 是 杭州 集散 2017 - 06 - 02 快件 已 到达 嘉兴 扫描 员 是 黄爱云上 一站 是 嘉兴 分拨 2017 - 06 - 03 由 嘉兴 发 往 嘉兴 紫园 分部 2017 - 06 - 03 快件 已 到..."
+          },
+          {
+            "row": 699703,
+            "chars": 277,
+            "text": "02 由 杭州 集 散发 往 嘉兴 分拨 2017 - 06 - 02 快件 已 到达 嘉兴 分拨 扫描 员 是 包再 兴上 一站 是 杭州 集散 2017 - 06 - 02 快件 已 到达 嘉兴 扫描 员 是 黄爱云上 一站 是 嘉兴 分拨 2017 - 06 - 03 由 嘉兴 发 往 嘉兴 紫园 分部 2017 - 06 - 03 快件 已 到..."
+          },
+          {
+            "row": 650928,
+            "chars": 277,
+            "text": "02 由 杭州 集 散发 往 嘉兴 分拨 2017 - 06 - 02 快件 已 到达 嘉兴 分拨 扫描 员 是 包再 兴上 一站 是 杭州 集散 2017 - 06 - 02 快件 已 到达 嘉兴 扫描 员 是 黄爱云上 一站 是 嘉兴 分拨 2017 - 06 - 03 由 嘉兴 发 往 嘉兴 紫园 分部 2017 - 06 - 03 快件 已 到..."
+          }
+        ]
+      },
+      "high_frequency_outputs": {
+        "top_positive_outputs": [
+          {
+            "response": "您好",
+            "count": 18881
+          },
+          {
+            "response": "好 的 呢",
+            "count": 15899
+          },
+          {
+            "response": "好 的",
+            "count": 12065
+          },
+          {
+            "response": "嗯 嗯 亲",
+            "count": 11377
+          },
+          {
+            "response": "好 的 亲",
+            "count": 8206
+          },
+          {
+            "response": "恩恩",
+            "count": 5620
+          },
+          {
+            "response": "不 客气 哦",
+            "count": 4794
+          },
+          {
+            "response": "嗯 嗯",
+            "count": 4419
+          },
+          {
+            "response": "亲请 核对 一下 收货 地址 哦",
+            "count": 3700
+          },
+          {
+            "response": "嗯 嗯 好 的",
+            "count": 3434
+          },
+          {
+            "response": "是 的 呢",
+            "count": 3056
+          },
+          {
+            "response": "好 的 亲亲",
+            "count": 2821
+          },
+          {
+            "response": "是 的",
+            "count": 2587
+          },
+          {
+            "response": "对 的 亲",
+            "count": 2542
+          },
+          {
+            "response": "可以 的",
+            "count": 2332
+          },
+          {
+            "response": "是 的 哦",
+            "count": 2120
+          },
+          {
+            "response": "是 的 亲",
+            "count": 1959
+          },
+          {
+            "response": "恩 呢",
+            "count": 1915
+          },
+          {
+            "response": "好 的 哦",
+            "count": 1641
+          },
+          {
+            "response": "嗯",
+            "count": 1612
+          }
+        ],
+        "top_low_info_outputs": [
+          {
+            "response": "好的呢",
+            "count": 15910
+          },
+          {
+            "response": "好的",
+            "count": 12085
+          },
+          {
+            "response": "嗯嗯亲",
+            "count": 11377
+          },
+          {
+            "response": "好的亲",
+            "count": 8209
+          },
+          {
+            "response": "恩恩",
+            "count": 5620
+          },
+          {
+            "response": "嗯嗯",
+            "count": 4437
+          },
+          {
+            "response": "是的",
+            "count": 2592
+          },
+          {
+            "response": "可以的",
+            "count": 2342
+          },
+          {
+            "response": "好的哦",
+            "count": 1641
+          },
+          {
+            "response": "嗯",
+            "count": 1612
+          },
+          {
+            "response": "在的",
+            "count": 992
+          },
+          {
+            "response": "不客气",
+            "count": 391
+          },
+          {
+            "response": "恩",
+            "count": 361
+          },
+          {
+            "response": "好",
+            "count": 226
+          },
+          {
+            "response": "可以",
+            "count": 134
+          },
+          {
+            "response": "",
+            "count": 69
+          },
+          {
+            "response": "谢谢",
+            "count": 57
+          },
+          {
+            "response": "亲",
+            "count": 56
+          },
+          {
+            "response": "对",
+            "count": 31
+          },
+          {
+            "response": "好滴",
+            "count": 22
+          }
+        ]
       },
       "duplicates": {
         "exact_duplicate_extra_rows": 110160,
@@ -124,6 +436,9 @@
       "context_turns_gt_max_turns": 1324,
       "short_positive_response_words_le_2": 846,
       "long_digit_sequence_positive": 57,
+      "blank_field_rows": 0,
+      "garbled_rows": 0,
+      "low_info_positive_responses": 676,
       "examples": {
         "short_positive_response": [
           {
@@ -145,6 +460,28 @@
           {
             "row": 45,
             "response": "好 的"
+          }
+        ],
+        "low_info_positive_response": [
+          {
+            "row": 21,
+            "response": "好 的"
+          },
+          {
+            "row": 23,
+            "response": "恩恩"
+          },
+          {
+            "row": 45,
+            "response": "好 的"
+          },
+          {
+            "row": 47,
+            "response": "嗯 嗯 亲"
+          },
+          {
+            "row": 63,
+            "response": "嗯"
           }
         ],
         "long_digit_sequence_positive": [
@@ -187,6 +524,14 @@
           "p99": 27,
           "max": 111
         },
+        "total_turns_including_response": {
+          "min": 2,
+          "mean": 6.48,
+          "p50": 4,
+          "p95": 16,
+          "p99": 28,
+          "max": 112
+        },
         "utterance_words": {
           "min": 1,
           "mean": 6.99,
@@ -194,6 +539,14 @@
           "p95": 19,
           "p99": 34,
           "max": 94
+        },
+        "utterance_chars": {
+          "min": 0,
+          "mean": 11.14,
+          "p50": 8,
+          "p95": 31,
+          "p99": 55,
+          "max": 154
         },
         "response_words": {
           "min": 1,
@@ -203,6 +556,14 @@
           "p99": 41,
           "max": 115
         },
+        "response_chars": {
+          "min": 1,
+          "mean": 12.01,
+          "p50": 7,
+          "p95": 40,
+          "p99": 68,
+          "max": 191
+        },
         "positive_response_words": {
           "min": 1,
           "mean": 7.75,
@@ -210,7 +571,244 @@
           "p95": 24,
           "p99": 41,
           "max": 115
+        },
+        "positive_response_chars": {
+          "min": 1,
+          "mean": 11.91,
+          "p50": 7,
+          "p95": 39,
+          "p99": 67,
+          "max": 191
         }
+      },
+      "turn_buckets": {
+        "1": 1854,
+        "2-3": 3670,
+        "4-5": 1608,
+        "6-10": 1544,
+        "11-20": 1054,
+        ">20": 270
+      },
+      "quality_ratios": {
+        "blank_field_row_ratio": 0.0,
+        "garbled_row_ratio": 0.0,
+        "long_digit_positive_ratio": 0.0114,
+        "short_positive_response_ratio": 0.1692,
+        "low_info_positive_response_ratio": 0.1352
+      },
+      "extreme_examples": {
+        "longest_utterances": [
+          {
+            "row": 7084,
+            "chars": 154,
+            "text": "好 的 稍 等 https : detailtmallcomitemhtmspm = a1z103 - b - sw4011 - 1497990519412708MNvHid = 528690173109rn = 96eee8da5ab6e5b4b4ac2a3f302f5a67abbucket = 15 第一款 2010 的 第二款 2015 的 材质..."
+          },
+          {
+            "row": 7083,
+            "chars": 154,
+            "text": "好 的 稍 等 https : detailtmallcomitemhtmspm = a1z103 - b - sw4011 - 1497990519412708MNvHid = 528690173109rn = 96eee8da5ab6e5b4b4ac2a3f302f5a67abbucket = 15 第一款 2010 的 第二款 2015 的 材质..."
+          },
+          {
+            "row": 6412,
+            "chars": 139,
+            "text": "我 买 的 纸巾 湿巾 昨天 就 在 丽水 了 之前 忘记 注明 不要 韵达 快递 麻烦 你们 让 丽水 韵达 今天 送到 我家 好 么 我 儿子 这 几天 感冒 发烧 纸巾 湿巾 都 没有 了 很 急 昨天 韵达 快递 刚 被 我 投诉 因为 买 的 土 鸡蛋 到货 三天 了 也 不 给 我 送 都 烂 了 所以 就 担心 昨天 到 的 纸巾 也 不..."
+          },
+          {
+            "row": 6411,
+            "chars": 139,
+            "text": "我 买 的 纸巾 湿巾 昨天 就 在 丽水 了 之前 忘记 注明 不要 韵达 快递 麻烦 你们 让 丽水 韵达 今天 送到 我家 好 么 我 儿子 这 几天 感冒 发烧 纸巾 湿巾 都 没有 了 很 急 昨天 韵达 快递 刚 被 我 投诉 因为 买 的 土 鸡蛋 到货 三天 了 也 不 给 我 送 都 烂 了 所以 就 担心 昨天 到 的 纸巾 也 不..."
+          },
+          {
+            "row": 2100,
+            "chars": 133,
+            "text": "韵达 邮政 EMS 仓库 按 收件 地址 包裹 重量 选择 合适 的 快递 除 EMS 外 另外 2 家 快递 不 指定 哦 活动 期间 72 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 00 之后 的 订单 次日 发货 最晚 不 超过 72 小时 哦 亲 收到 商品 后 请 先验 货再 签收 包裹 破损..."
+          }
+        ],
+        "longest_responses": [
+          {
+            "row": 2339,
+            "chars": 191,
+            "text": "行 吧 这边 非常 抱歉 没能 让 您 满意 呢 我们 这边 等等 会 反映 给 仓库 抽查 一下 的 呢 亲亲 申请 退换货 地址 之后 记得 在 您 退货 来 的 东西 里面 附上 一张 纸写 清楚 您 的 “ 旺旺 名 手机号 退换货 理由 ” 我们 会 及时 给 您 退款 换货 的 哈 没有 备注 的话 我们 不 知道 收到 的 件 是 哪位 ..."
+          },
+          {
+            "row": 8493,
+            "chars": 156,
+            "text": "养壶 笔 可以 用 在 刷 茶叶末 ; 扫除 茶盘 上 多余 的 茶水 ; 养开片 的 杯子 ; 清洁 紫砂壶 的 每 一个 部分 在 泡茶 的 同时 将养 壶 笔 沾 上 茶水 或 清水 反复 刷壶 使用 时间 长 了 就 会 看到 壶 身出 包浆 后 所 产生 的 润色 效果 当然 也 可 使用 淋壶 的 方法 但是 因为 淋水 不 均匀 养后 的..."
+          },
+          {
+            "row": 6626,
+            "chars": 146,
+            "text": "客官 小店 的 茶 刀针 是 可以 定制 logo 刻上 字体 的 呢 您 这边 下单 后 把 需要 刻字 或者 logo 的 文件 发 我 哦 200 件 以上 不用 刻字 费 呢 200 件 以下 每件 加 02 元 的 刻字 费用 哦 拍 下 付款 确定 数量 图案 后 我们 会 联系 厂家 做好 样品 后 会 拍照 给 您 确认 好 然后 在 ..."
+          },
+          {
+            "row": 5812,
+            "chars": 133,
+            "text": "活动 期间 48 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 00 之后 的 订单 次日 发货 最晚 不 超过 48 小时 哦 亲 收到 商品 后 请 先验 货再 签收 包裹 破损 可 直接 拒收 收到 后 有 任何 不 满意 请 及时 联系 我们 哦 韵 达 邮政 EMS 仓库 按 收件 地址 包裹 重..."
+          },
+          {
+            "row": 4772,
+            "chars": 133,
+            "text": "韵达 邮政 EMS 仓库 按 收件 地址 包裹 重量 选择 合适 的 快递 除 EMS 外 另外 2 家 快递 不 指定 哦 活动 期间 48 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 00 之后 的 订单 次日 发货 最晚 不 超过 48 小时 哦 亲 收到 商品 后 请 先验 货再 签收 包裹 破损..."
+          }
+        ]
+      },
+      "high_frequency_outputs": {
+        "top_positive_outputs": [
+          {
+            "response": "您好",
+            "count": 180
+          },
+          {
+            "response": "好 的 呢",
+            "count": 135
+          },
+          {
+            "response": "嗯 嗯 亲",
+            "count": 126
+          },
+          {
+            "response": "好 的",
+            "count": 116
+          },
+          {
+            "response": "好 的 亲",
+            "count": 85
+          },
+          {
+            "response": "嗯 嗯",
+            "count": 52
+          },
+          {
+            "response": "恩恩",
+            "count": 50
+          },
+          {
+            "response": "不 客气 哦",
+            "count": 46
+          },
+          {
+            "response": "是 的 呢",
+            "count": 40
+          },
+          {
+            "response": "嗯 嗯 好 的",
+            "count": 39
+          },
+          {
+            "response": "亲请 核对 一下 收货 地址 哦",
+            "count": 35
+          },
+          {
+            "response": "好 的 亲亲",
+            "count": 28
+          },
+          {
+            "response": "是 的",
+            "count": 28
+          },
+          {
+            "response": "恩 呢",
+            "count": 27
+          },
+          {
+            "response": "对 的 亲",
+            "count": 24
+          },
+          {
+            "response": "好 的 哦",
+            "count": 24
+          },
+          {
+            "response": "嗯",
+            "count": 22
+          },
+          {
+            "response": "好 的 客官",
+            "count": 20
+          },
+          {
+            "response": "可以 的",
+            "count": 17
+          },
+          {
+            "response": "是 的 哦",
+            "count": 17
+          }
+        ],
+        "top_low_info_outputs": [
+          {
+            "response": "好的呢",
+            "count": 135
+          },
+          {
+            "response": "嗯嗯亲",
+            "count": 126
+          },
+          {
+            "response": "好的",
+            "count": 116
+          },
+          {
+            "response": "好的亲",
+            "count": 85
+          },
+          {
+            "response": "嗯嗯",
+            "count": 52
+          },
+          {
+            "response": "恩恩",
+            "count": 50
+          },
+          {
+            "response": "是的",
+            "count": 28
+          },
+          {
+            "response": "好的哦",
+            "count": 24
+          },
+          {
+            "response": "嗯",
+            "count": 22
+          },
+          {
+            "response": "可以的",
+            "count": 17
+          },
+          {
+            "response": "恩",
+            "count": 6
+          },
+          {
+            "response": "在的",
+            "count": 5
+          },
+          {
+            "response": "不客气",
+            "count": 3
+          },
+          {
+            "response": "好",
+            "count": 2
+          },
+          {
+            "response": "在",
+            "count": 2
+          },
+          {
+            "response": "可以",
+            "count": 1
+          },
+          {
+            "response": "亲亲",
+            "count": 1
+          },
+          {
+            "response": "赞",
+            "count": 1
+          }
+        ]
       },
       "duplicates": {
         "exact_duplicate_extra_rows": 174,
@@ -234,6 +832,9 @@
       "context_turns_gt_max_turns": 1460,
       "short_positive_response_words_le_2": 148,
       "long_digit_sequence_positive": 17,
+      "blank_field_rows": 0,
+      "garbled_rows": 0,
+      "low_info_positive_responses": 146,
       "examples": {
         "short_positive_response": [
           {
@@ -255,6 +856,28 @@
           {
             "row": 371,
             "response": "不 客气"
+          }
+        ],
+        "low_info_positive_response": [
+          {
+            "row": 161,
+            "response": "好 的 呢"
+          },
+          {
+            "row": 251,
+            "response": "好 的 呢"
+          },
+          {
+            "row": 371,
+            "response": "不 客气"
+          },
+          {
+            "row": 481,
+            "response": "嗯 嗯"
+          },
+          {
+            "row": 531,
+            "response": "恩恩"
           }
         ],
         "long_digit_sequence_positive": [
@@ -297,6 +920,14 @@
           "p99": 29,
           "max": 49
         },
+        "total_turns_including_response": {
+          "min": 2,
+          "mean": 6.64,
+          "p50": 4,
+          "p95": 16,
+          "p99": 30,
+          "max": 50
+        },
         "utterance_words": {
           "min": 1,
           "mean": 7.11,
@@ -304,6 +935,14 @@
           "p95": 20,
           "p99": 34,
           "max": 100
+        },
+        "utterance_chars": {
+          "min": 1,
+          "mean": 11.39,
+          "p50": 8,
+          "p95": 32,
+          "p99": 56,
+          "max": 170
         },
         "response_words": {
           "min": 1,
@@ -313,6 +952,14 @@
           "p99": 42,
           "max": 116
         },
+        "response_chars": {
+          "min": 1,
+          "mean": 16.77,
+          "p50": 14,
+          "p95": 40,
+          "p99": 69,
+          "max": 189
+        },
         "positive_response_words": {
           "min": 1,
           "mean": 8.06,
@@ -320,7 +967,228 @@
           "p95": 25,
           "p99": 41,
           "max": 71
+        },
+        "positive_response_chars": {
+          "min": 1,
+          "mean": 12.39,
+          "p50": 8,
+          "p95": 40,
+          "p99": 66,
+          "max": 114
         }
+      },
+      "turn_buckets": {
+        "1": 1720,
+        "2-3": 3700,
+        "4-5": 1640,
+        "6-10": 1480,
+        "11-20": 1170,
+        ">20": 290
+      },
+      "quality_ratios": {
+        "blank_field_row_ratio": 0.0,
+        "garbled_row_ratio": 0.0,
+        "long_digit_positive_ratio": 0.017,
+        "short_positive_response_ratio": 0.148,
+        "low_info_positive_response_ratio": 0.146
+      },
+      "extreme_examples": {
+        "longest_utterances": [
+          {
+            "row": 3850,
+            "chars": 170,
+            "text": "您好 亲 快递 发货 后 江浙沪 一般 是 2 - 3 天 到货 江浙沪 外 一般 3 - 5 天 左右 偏远地区 7 天 左右 具体 到货 时间 发货 后 可以 联系 当时 物流 感谢您 的 购物 祝您 生活 愉快 不好意思 亲 发错 了 活动 期间 72 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 0..."
+          },
+          {
+            "row": 3849,
+            "chars": 170,
+            "text": "您好 亲 快递 发货 后 江浙沪 一般 是 2 - 3 天 到货 江浙沪 外 一般 3 - 5 天 左右 偏远地区 7 天 左右 具体 到货 时间 发货 后 可以 联系 当时 物流 感谢您 的 购物 祝您 生活 愉快 不好意思 亲 发错 了 活动 期间 72 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 0..."
+          },
+          {
+            "row": 3848,
+            "chars": 170,
+            "text": "您好 亲 快递 发货 后 江浙沪 一般 是 2 - 3 天 到货 江浙沪 外 一般 3 - 5 天 左右 偏远地区 7 天 左右 具体 到货 时间 发货 后 可以 联系 当时 物流 感谢您 的 购物 祝您 生活 愉快 不好意思 亲 发错 了 活动 期间 72 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 0..."
+          },
+          {
+            "row": 3847,
+            "chars": 170,
+            "text": "您好 亲 快递 发货 后 江浙沪 一般 是 2 - 3 天 到货 江浙沪 外 一般 3 - 5 天 左右 偏远地区 7 天 左右 具体 到货 时间 发货 后 可以 联系 当时 物流 感谢您 的 购物 祝您 生活 愉快 不好意思 亲 发错 了 活动 期间 72 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 0..."
+          },
+          {
+            "row": 3846,
+            "chars": 170,
+            "text": "您好 亲 快递 发货 后 江浙沪 一般 是 2 - 3 天 到货 江浙沪 外 一般 3 - 5 天 左右 偏远地区 7 天 左右 具体 到货 时间 发货 后 可以 联系 当时 物流 感谢您 的 购物 祝您 生活 愉快 不好意思 亲 发错 了 活动 期间 72 小时 内 发货 正常 付款 时间 在 15 : 00 之前 的 订单 当天 发货 15 : 0..."
+          }
+        ],
+        "longest_responses": [
+          {
+            "row": 9029,
+            "chars": 189,
+            "text": "亲亲 实在 不好意思 呢 由于 订单 量 大 仓库 人员 已经 很 努力 的 加班加点 在 打包 了 呢 快递 也 一车 车 的 在 收走 呢 亲亲 不要 着急 哦 不好意思 由于 过年 之前 订单 量 巨大 会 按照 亲亲 拍 下 订单 的 时间 顺序 发货 的 哦 一般 拍下 后 3 天 左右 能 发货 哦 不要 着急 早 拍 早 发货 哦 本店 ..."
+          },
+          {
+            "row": 1834,
+            "chars": 154,
+            "text": "亲好 的 付款 时间 在 15 30 之前 的 订单 当天 发货 15 30 之后 的 订单 次日 发货 最晚 不 超过 72 小时 哦 如果 有 什么 特殊 变化 会 电话 联系 您 的 亲 收到 商品 后 请 先验 货再 签收 包裹 破损 可 直接 拒收 收到 后 有 任何 不 满意 请 及时 联系 我们 哦 亲 快递 发货 后 江浙沪 一般 是 ..."
+          },
+          {
+            "row": 6766,
+            "chars": 140,
+            "text": "现 因 杭州 召开 G20 峰会 安保 严密 一律 到 杭州 的 快件 茶刀 不能 发 杭州 的 茶友们 注意 咯 “ 让 我们 一起 清凉 一夏 ” 为 回馈 广大 亲们 的 支持 屹茗堂 特 精选 1000 罐 花茶 凡 在 全场 购物满 39 元 即 赠 花茶 一罐 赠 完 为止 领取 方式 亲们 挑选 自己 喜爱 的 花茶 并 与 所购 商品 ..."
+          },
+          {
+            "row": 3341,
+            "chars": 114,
+            "text": "不要 意思 呢 客官 我 这里 帮 您 问问 一定 会 让 您 满意 的 在 吗 客官 因为 我们 这里 小二 的 疏忽 这里 忘记 帮 您 备注 了 我们 这里 作为 补偿 您 确认 收货 以后 给 我 一个 5 星 好评 截图 并且 关注 一下 我 的 店铺 然后 发 截图 给 我们 我 这里 给 您 返现 5 元小二 这里 给 您 道歉 了 真心..."
+          },
+          {
+            "row": 2750,
+            "chars": 112,
+            "text": "客官 一份 6 个装 共 360g 哦 买二送 一是 指 1 同一 口味 购买 两份 送 同款 一份 2 不同 口味 购买 2 份 送 豆沙 一份 拍 2 份 默认 发 3 份 哦 客官 一份 6 个装 共 360g 哦 买二送 一是 指 1 同一 口味 购买 两份 送 同款 一份 2 不同 口味 购买 2 份 送 豆沙 一份 拍 2 份 默认 发 3..."
+          }
+        ]
+      },
+      "high_frequency_outputs": {
+        "top_positive_outputs": [
+          {
+            "response": "好 的 呢",
+            "count": 42
+          },
+          {
+            "response": "您好",
+            "count": 27
+          },
+          {
+            "response": "好 的",
+            "count": 27
+          },
+          {
+            "response": "嗯 嗯 亲",
+            "count": 23
+          },
+          {
+            "response": "好 的 亲",
+            "count": 13
+          },
+          {
+            "response": "不 客气 哦",
+            "count": 11
+          },
+          {
+            "response": "嗯 嗯",
+            "count": 10
+          },
+          {
+            "response": "恩恩",
+            "count": 9
+          },
+          {
+            "response": "嗯 嗯 好 的",
+            "count": 7
+          },
+          {
+            "response": "亲请 核对 一下 收货 地址 哦",
+            "count": 7
+          },
+          {
+            "response": "是 的 呢",
+            "count": 6
+          },
+          {
+            "response": "是 的",
+            "count": 6
+          },
+          {
+            "response": "是 的 哦",
+            "count": 5
+          },
+          {
+            "response": "对 的 亲",
+            "count": 5
+          },
+          {
+            "response": "好 的 亲亲",
+            "count": 4
+          },
+          {
+            "response": "恩恩亲",
+            "count": 4
+          },
+          {
+            "response": "恩 呢",
+            "count": 4
+          },
+          {
+            "response": "亲亲 没有 夹 核桃 的 大 夹子 哦 我们 都 有 送 开果器 呢 我们 家 的 核桃壳 薄如纸 手 捏 即 破 哦 不用 担心 呢",
+            "count": 4
+          },
+          {
+            "response": "不 客气",
+            "count": 3
+          },
+          {
+            "response": "是 的 亲",
+            "count": 3
+          }
+        ],
+        "top_low_info_outputs": [
+          {
+            "response": "好的呢",
+            "count": 42
+          },
+          {
+            "response": "好的",
+            "count": 27
+          },
+          {
+            "response": "嗯嗯亲",
+            "count": 23
+          },
+          {
+            "response": "好的亲",
+            "count": 13
+          },
+          {
+            "response": "嗯嗯",
+            "count": 10
+          },
+          {
+            "response": "恩恩",
+            "count": 9
+          },
+          {
+            "response": "是的",
+            "count": 6
+          },
+          {
+            "response": "不客气",
+            "count": 3
+          },
+          {
+            "response": "可以的",
+            "count": 3
+          },
+          {
+            "response": "在的",
+            "count": 3
+          },
+          {
+            "response": "好的哦",
+            "count": 2
+          },
+          {
+            "response": "恩",
+            "count": 2
+          },
+          {
+            "response": "嗯",
+            "count": 2
+          },
+          {
+            "response": "谢谢",
+            "count": 1
+          }
+        ]
       },
       "duplicates": {
         "exact_duplicate_extra_rows": 20,

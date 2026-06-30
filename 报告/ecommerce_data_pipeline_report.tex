@@ -1,32 +1,23 @@
-
+% !TeX program = xelatex
+% -*- coding: utf-8 -*-
 \documentclass[UTF8,a4paper,11pt,fontset=none]{ctexart}
 \usepackage{geometry}
-\geometry{left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.4cm}
-\setCJKmainfont{PingFang SC}
-\setCJKsansfont{PingFang SC}
-\setCJKmonofont{PingFang SC}
+\geometry{left=2.1cm,right=2.1cm,top=2.3cm,bottom=2.3cm}
+\usepackage{fontspec}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
-\usepackage{multirow}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{positioning,shapes.geometric}
 \usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
-\usepackage{fancyvrb}
-\usepackage{caption}
-\usepackage{enumitem}
+\usepackage{xcolor}
 \usepackage{etoolbox}
-\setlist{itemsep=2pt,topsep=3pt}
-\renewcommand{\arraystretch}{1.18}
+\IfFontExistsTF{PingFang SC}{\setCJKmainfont{PingFang SC}\setCJKsansfont{PingFang SC}\setCJKmonofont{PingFang SC}}{\setCJKmainfont{Songti SC}}
 \setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
 \AtBeginEnvironment{longtable}{\scriptsize}
-\setlength{\parskip}{0.35em}
-\setlength{\parindent}{2em}
+\sloppy
 
 \title{电商客服对话数据清洗与指令微调格式构建报告}
-\author{本地离线数据处理流水线}
+\author{第一周数据工程任务}
 \date{\today}
 
 \begin{document}
@@ -35,144 +26,249 @@
 \newpage
 
 \begin{abstract}
-本报告围绕公开电商客服对话数据，构建并记录一条从 DUA 风格多轮对话数据到最终 SFT 指令微调数据的本地离线处理流水线。流程包括原始数据探查、Alpaca 格式转换、自动化清洗去重去噪、隐私脱敏、严格的 instruction/input/output 格式对齐，以及最终质量复检。最终产物包含 train/dev/test 三份 JSON 与 JSONL 数据，其中最终训练集 376,265 条、验证集 4,724 条、测试集 962 条。清洗和对齐后，schema 错误、空 output、长数字串、完全重复样本以及跨 split input-output 重复均降为 0，满足后续小规模 SFT 试跑和人工抽样复核的基础要求。
+本报告展示公开电商客服对话数据从 DUA 格式到最终 instruction/input/output 指令微调数据的完整流转。报告覆盖原始数据质量分析、规则与 NER 混合脱敏、去重去噪、最近核心轮次截断、格式严格对齐和样例复核。最终 train/dev/test 样本量为 352,724 / 4,715 / 961，schema、空字段、重复样本和跨 split input-output overlap 均为 0。
 \end{abstract}
 
-\section{项目背景与目标}
-本项目面向电商客服回复生成任务，目标是在本地电脑上完成从公开客服对话数据到标准指令微调数据的完整数据工程实践。整体流水线包含四个阶段：
-\begin{enumerate}
-  \item 对原始/半结构化 DUA 格式数据进行探查与质量评估；
-  \item 将可用正样本转换为 Alpaca 风格 \texttt{instruction/input/output} 数据；
-  \item 对转换后数据进行自动化清洗、去重、去噪与隐私脱敏；
-  \item 进一步严格对齐指令、输入和输出，生成可用于 SFT 的最终数据。
-\end{enumerate}
-所有处理均在本地完成，不调用外部 API，不上传原始数据。
+\section{项目目标与数据流}
+第一周任务不是训练 Alpaca 模型，而是参考 AlpacaDataCleaned 的 schema 和清洗思想，把电商客服对话整理为可用于后续 SFT 的标准数据。
+\begin{center}
+原始 DUA 数据 \(\rightarrow\) Alpaca 格式转换 \(\rightarrow\) 数据质量评估 \(\rightarrow\) 清洗去重脱敏 \(\rightarrow\) 最近核心轮次格式对齐 \(\rightarrow\) 最终 SFT 数据
+\end{center}
 
-\section{数据来源与原始格式说明}
-本项目使用公开电商客服对话数据集。原始数据来自 DUA 风格 response selection 数据，其行级模板为：
-\begin{verbatim}
-label\tutterance1\tutterance2\t...\tresponse
-\end{verbatim}
-
-其中，\texttt{label=1} 表示最后一列 response 是当前上下文的正确客服回复；\texttt{label=0} 表示 response 是负候选。由于本项目主任务是电商客服回复生成，因此采用 generate 任务，只保留 \texttt{label=1} 样本构建客服回复生成 SFT 数据。
-
-\section{数据流转流程}
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-  node distance=1.25cm,
-  box/.style={rectangle, rounded corners, draw=blue!60, fill=blue!5, thick, align=center, minimum width=4.8cm, minimum height=0.9cm},
-  arrow/.style={->, thick}
-]
-\node[box] (raw) {原始 DUA 数据\\\small label + 多轮上下文 + response};
-\node[box, below=of raw] (convert) {Alpaca 格式转换\\\small instruction/input/output};
-\node[box, below=of convert] (eda) {数据探查与质量评估\\\small schema、长度、重复、泄漏};
-\node[box, below=of eda] (clean) {自动化清洗与脱敏\\\small 去重、去噪、隐私替换};
-\node[box, below=of clean] (align) {格式严格对齐\\\small 统一 instruction、规范 input/output};
-\node[box, below=of align] (final) {最终 SFT 数据集\\\small JSON + JSONL};
-\draw[arrow] (raw) -- (convert);
-\draw[arrow] (convert) -- (eda);
-\draw[arrow] (eda) -- (clean);
-\draw[arrow] (clean) -- (align);
-\draw[arrow] (align) -- (final);
-\end{tikzpicture}
-\caption{电商客服数据处理流水线}
-\end{figure}
-
-\section{步骤一：数据探查与质量评估}
-\subsection{原始 DUA 数据探查}
-\begin{longtable}{p{1.2cm}r p{3.0cm} r p{3.9cm} p{3.9cm} r}
+\section{原始数据质量深度分析}
+\begin{longtable}{p{1cm}r p{2.3cm} p{3cm} p{3cm} p{3cm} r r}
 \toprule
-split & 行数 & label 分布 & 正样本 & 上下文轮数 & 正样本回复词数 & 重复行 \\
+split & 行数 & label 分布 & 总轮数含回复 & 单句字符长度 & 回复字符长度 & 乱码占比 & 低信息回复占比 \\
 \midrule
-train & 1,000,000 & 1:500,000 / 0:500,000 & 500,000 & 均值 5.51, P50 3, P95 15, 最大 119 & 均值 7.87, P50 5, P95 25, 最大 207 & 110,160 \\
-dev & 10,000 & 1:5,000 / 0:5,000 & 5,000 & 均值 5.48, P50 3, P95 15, 最大 111 & 均值 7.75, P50 5, P95 24, 最大 115 & 174 \\
-test & 10,000 & 1:1,000 / 0:9,000 & 1,000 & 均值 5.64, P50 3, P95 15, 最大 49 & 均值 8.06, P50 5, P95 25, 最大 71 & 20 \\
+train & 1,000,000 & 1:500,000/0:500,000 & mean 6.51, p50 4, p95 16, max 120 & mean 11.23, p50 8, p95 31, max 340 & mean 12.14, p50 7, p95 40, max 340 & 0.0004\% & 13.67\% \\
+dev & 10,000 & 1:5,000/0:5,000 & mean 6.48, p50 4, p95 16, max 112 & mean 11.14, p50 8, p95 31, max 154 & mean 12.01, p50 7, p95 40, max 191 & 0.0000\% & 13.52\% \\
+test & 10,000 & 1:1,000/0:9,000 & mean 6.64, p50 4, p95 16, max 50 & mean 11.39, p50 8, p95 32, max 170 & mean 16.77, p50 14, p95 40, max 189 & 0.0000\% & 14.60\% \\
 \bottomrule
 \end{longtable}
 
-\subsection{转换后 Alpaca 数据质量}
-\begin{longtable}{p{1.2cm}r r r p{3.7cm} p{3.7cm} r r}
+低信息回复示例包括“好的”“嗯嗯亲”“好的亲”“恩恩”等。该指标不代表样本错误，而是提示后续训练时可能需要控制短回复比例，避免模型过度学习模板式回答。
+
+\section{清洗与脱敏规则}
+本项目采用规则优先、NER 补充的混合脱敏策略。手机号、身份证、订单号、链接等结构化隐私由确定性正则和显式字段规则处理；人名和地点类实体再由本地 NER 补充识别。这样既保留可审计性，也提高了对自然语言隐私表达的覆盖率。
+
+\begin{longtable}{p{2.3cm}p{2.2cm}p{2.5cm}p{8cm}}
 \toprule
-split & 样本量 & schema 错误 & 空 output & input 长度 & output 长度 & 长数字串 & 完全重复 \\
+规则 & 方法 & 替换 & 说明 \\
 \midrule
-train & 500,000 & 0 & 0 & 均值 81.43, P50 63, P95 197, 最大 534 & 均值 12.14, P50 7, P95 40, 最大 344 & 98,759 & 115,909 \\
-dev & 5,000 & 0 & 0 & 均值 81.36, P50 63, P95 198, 最大 466 & 均值 11.92, P50 7, P95 39, 最大 193 & 949 & 173 \\
-test & 1,000 & 0 & 0 & 均值 84.28, P50 66, P95 199, 最大 476 & 均值 12.39, P50 8, P95 40, 最大 114 & 199 & 17 \\
+id\_card & regex & \textless{}身份证号\textgreater{} & 18 位大陆身份证号，要求左右不能继续连接数字。 \\
+phone & regex & \textless{}手机号\textgreater{} & 大陆手机号，1 开头且第二位为 3-9。 \\
+landline & regex & \textless{}电话\textgreater{} & 固定电话或区号电话。 \\
+email & regex & \textless{}邮箱\textgreater{} & 邮箱地址。 \\
+url & regex & \textless{}链接\textgreater{} & http/https/www 链接。 \\
+account & field\_regex & \textbackslash{}1：\textless{}账号\textgreater{} & 显式微信、VX、QQ 字段后的账号串。 \\
+name\_field & field\_regex & \textbackslash{}1：\textless{}姓名\textgreater{} & 显式姓名字段，如收件人、联系人、买家姓名等。避免泛化识别人名以降低误杀。 \\
+address\_field & field\_regex & \textbackslash{}1：\textless{}地址\textgreater{} & 显式地址字段后的地址片段，如收货地址、退货地址、商家地址。 \\
+address\_like & regex & \textless{}地址\textgreater{} & 明显省市区县 + 路街巷号楼室结构的地址片段。 \\
+long\_digit\_id & regex & \textless{}ID\textgreater{} & 8 位及以上连续数字，覆盖订单号、商品 ID、物流号等无法稳定区分的编号。 \\
 \bottomrule
 \end{longtable}
 
-步骤一发现，转换后的数据格式总体合法，schema 错误和空 output 均为 0；但存在较多长数字串、重复样本，以及 train/dev/test 之间的重复泄漏风险。这些问题需要在步骤二中清洗处理。
+\subsection{NER 补充识别配置}
+enabled: True; backend: heuristic。规则脱敏先执行，NER 只补充识别规则可能漏掉的人名和地点实体。NER 不处理手机号、身份证、订单号等结构化隐私。
 
-\section{步骤二：清洗规则定义}
-步骤二脚本为 \path{clean_alpaca_data.py}。清洗规则如下：
-\begin{enumerate}
-  \item 校验 Alpaca schema，要求每条样本严格包含 \texttt{instruction/input/output} 三个字符串字段；
-  \item 删除空字段和占位 output，例如 \texttt{N/A}、\texttt{None}、\texttt{null}、\texttt{无输出}；
-  \item 清理控制字符、HTML 片段、多余空格和多余换行；
-  \item 执行隐私脱敏：手机号 $\rightarrow$ \texttt{<手机号>}，固定电话 $\rightarrow$ \texttt{<电话>}，身份证号 $\rightarrow$ \texttt{<身份证号>}，邮箱 $\rightarrow$ \texttt{<邮箱>}，URL $\rightarrow$ \texttt{<链接>}，微信/QQ $\rightarrow$ \texttt{<账号>}，订单号、商品 ID、物流号等长数字串 $\rightarrow$ \texttt{<ID>}，显式姓名字段 $\rightarrow$ \texttt{<姓名>}，显式地址字段 $\rightarrow$ \texttt{<地址>}；
-  \item 删除完全重复样本和相同 input-output 的重复样本；
-  \item 保留 test 优先，其次 dev，从 train 中删除与 dev/test 完全相同的 input-output，降低数据泄漏；
-  \item 短客服回复如“好的”“嗯嗯”“可以”默认保留，但进行数量统计。
-\end{enumerate}
-
-\subsection{步骤二清洗结果}
-\begin{longtable}{p{1.2cm}r r r r r r}
+\begin{longtable}{p{1.5cm}rr}
 \toprule
-split & 输入样本 & 最终样本 & 删除完全重复 & 短 output & unique input & unique output \\
+split & NER 补充人名 & NER 补充地点 \\
 \midrule
-train & 500,000 & 378,336 & 117,634 & 123,418 & 367,573 & 107,526 \\
+train & 9,779 & 621 \\
+dev & 116 & 5 \\
+test & 17 & 2 \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{1cm}rrrrrr}
+\toprule
+split & 输入样本 & 清洗后样本 & 删除完全重复 & 短 output & unique input & unique output \\
+\midrule
+train & 500,000 & 378,336 & 117,634 & 123,418 & 367,561 & 107,525 \\
 dev & 5,000 & 4,754 & 208 & 1,603 & 4,658 & 3,276 \\
 test & 1,000 & 970 & 23 & 303 & 953 & 758 \\
 \bottomrule
 \end{longtable}
 
-\subsection{清洗前后质量对比}
-\begin{longtable}{p{1.1cm}r r r r r r r r r r}
+\section{格式对齐与最近核心轮次截断}
+最终数据构造阶段将 input 上下文控制为最多 6 轮。对于超过 6 轮的样本，脚本始终保留最近 2 轮，并从更早上下文中优先保留信息量较高的轮次，跳过“好的”“嗯嗯”等低信息轮次，从而减少冗余上下文对 SFT 训练的干扰。
+
+\begin{longtable}{p{1cm}rr p{3cm}p{3cm}rr}
 \toprule
-split & 前样本 & 后样本 & 前长数字 & 后长数字 & 前完全重复 & 后完全重复 & 前 IO 重复 & 后 IO 重复 & 前短 output & 后短 output \\
+split & 输入样本 & 最终样本 & 原始轮数 & 保留轮数 & 截断样本 & 省略低信息轮 \\
 \midrule
-train & 500,000 & 378,336 & 98,759 & 0 & 115,909 & 0 & 115,909 & 0 & 177,679 & 122,737 \\
-dev & 5,000 & 4,754 & 949 & 0 & 173 & 0 & 173 & 0 & 1,792 & 1,584 \\
-test & 1,000 & 970 & 199 & 0 & 17 & 0 & 17 & 0 & 324 & 303 \\
+train & 378,336 & 352,724 & mean 4.57, p50 3, p95 10, max 10 & mean 3.85, p50 3, p95 6, max 6 & 95,647 & 41,109 \\
+dev & 4,754 & 4,715 & mean 4.71, p50 3, p95 10, max 10 & mean 3.88, p50 3, p95 6, max 6 & 1,344 & 606 \\
+test & 970 & 961 & mean 4.73, p50 3, p95 10, max 10 & mean 3.88, p50 3, p95 6, max 6 & 276 & 104 \\
 \bottomrule
 \end{longtable}
 
-\begin{longtable}{p{4cm} r r r r}
-\toprule
-comparison & 清洗前 IO overlap & 清洗后 IO overlap & 清洗前 exact overlap & 清洗后 exact overlap \\
-\midrule
-train vs dev & 1,718 & 0 & 1,718 & 0 \\
-train vs test & 363 & 0 & 363 & 0 \\
-dev vs test & 26 & 0 & 26 & 0 \\
-\bottomrule
-\end{longtable}
+\subsection{截断前后典型样例}
+\paragraph{train 截断样例 1}
+\begin{verbatim}
+截断前:
+第1轮: 好的哦亲爱的
+第2轮: 颜色有这种
+第3轮: 二合一的颜色有2个哦亲
+第4轮: 这个不是叫红色吗
+第5轮: 黑的
+第6轮: 这个不要
+第7轮: 第二个红的好的哦亲亲您拍的宝贝可以使用优惠券哦达到可用金额就可以使用了哦记得领
+取哦
+第8轮: 俩和一是一体的
+第9轮: 对的不过我们家的二合一性价比比较不高哦
+第10轮: 那我不喜欢
 
-清洗后，长数字串、完全重复样本和 input-output 重复均降为 0；跨 split 的 input-output 完全重复也被清理到 0，说明隐私脱敏、去重和泄漏处理有效。
+截断后:
+第1轮: 黑的
+第2轮: 这个不要
+第3轮: 第二个红的好的哦亲亲您拍的宝贝可以使用优惠券哦达到可用金额就可以使用了哦记得领
+取哦
+第4轮: 俩和一是一体的
+第5轮: 对的不过我们家的二合一性价比比较不高哦
+第6轮: 那我不喜欢
 
-\section{步骤三：格式严格对齐}
-步骤三脚本为 \path{build_instruction_data.py}。该步骤将清洗后的样本进一步规范为可直接用于 SFT 的最终格式：
-\begin{itemize}
-  \item 将 instruction 统一为固定模板；
-  \item input 只保留“对话上下文”，每轮重新编号为“第N轮：”；
-  \item 默认最多保留最后 10 轮上下文；
-  \item output 只保留下一句客服回复；
-  \item 删除 output 中混入字段名、上下文结构或 input/output 混叠的样本；
-  \item 同时输出 JSON 和 JSONL 两种版本，方便不同训练框架读取。
-\end{itemize}
+output:
+颜色的话一般茶刀茶针和二合一的话都是红木檀和黑木檀哦
+\end{verbatim}
 
-\begin{longtable}{p{1.2cm}r r r r p{4.0cm} r}
-\toprule
-split & 输入样本 & 最终样本 & 丢弃 & IO 去重 & 轮数分布 & 短 output \\
-\midrule
-train & 378,336 & 376,265 & 1,985 & 75 & 均值 4.56, P50 3, P95 10, 最大 10 & 122,602 \\
-dev & 4,754 & 4,724 & 29 & 1 & 均值 4.71, P50 3, P95 10, 最大 10 & 1,575 \\
-test & 970 & 962 & 8 & 0 & 均值 4.73, P50 3, P95 10, 最大 10 & 301 \\
-\bottomrule
-\end{longtable}
+\paragraph{train 截断样例 2}
+\begin{verbatim}
+截断前:
+第1轮: 好的
+第2轮: 买了吗
+第3轮: 买了
+第4轮: 都一个星期了
+第5轮: 亲实在抱歉之前到的一批货因为质量问题直接退回厂家了预计明后天会到呢到货后及时给
+您发货哦您这边耐心等下
+第6轮: 你有快递员的电话吗
+第7轮: 没有
+第8轮: 嗷嗷
+第9轮: 恩恩
+第10轮: 好吃吗
 
-\subsection{最终复检}
-\begin{longtable}{p{1.2cm}r r r r r}
+截断后:
+第1轮: 亲实在抱歉之前到的一批货因为质量问题直接退回厂家了预计明后天会到呢到货后及时给
+您发货哦您这边耐心等下
+第2轮: 你有快递员的电话吗
+第3轮: 没有
+第4轮: 嗷嗷
+第5轮: 恩恩
+第6轮: 好吃吗
+
+output:
+好吃的
+\end{verbatim}
+
+\paragraph{dev 截断样例 1}
+\begin{verbatim}
+截断前:
+第1轮: 您好
+第2轮: 快递发那家公
+第3轮: 韵达邮政EMS仓库按收件地址：<地址>
+第4轮: 好
+第5轮: 嗯嗯亲
+第6轮: 收藏有送防溢乳垫吗
+第7轮: 亲现在只要收藏本店100片防溢乳垫截图给我亲购买任意产品都可随单送一包25抽湿
+巾哦
+第8轮: 好
+第9轮: 嗯嗯亲
+第10轮: 是的收藏了
+
+截断后:
+第1轮: 韵达邮政EMS仓库按收件地址：<地址>
+第2轮: 嗯嗯亲
+第3轮: 收藏有送防溢乳垫吗
+第4轮: 亲现在只要收藏本店100片防溢乳垫截图给我亲购买任意产品都可随单送一包25抽湿
+巾哦
+第5轮: 嗯嗯亲
+第6轮: 是的收藏了
+
+output:
+要收藏截图哦
+\end{verbatim}
+
+\paragraph{dev 截断样例 2}
+\begin{verbatim}
+截断前:
+第1轮: 重拍呢亲
+第2轮: 忘改地址了
+第3轮: 哦哦那就只好重拍呢亲
+第4轮: 你那边不能帮我备注改地址：<地址>
+第5轮: 你别发了我自己重新弄
+第6轮: 万一修改不成功会耽误您收获哦嗯嗯好的呢亲
+第7轮: 你帮我看一下跟我之前拍的一样不
+第8轮: 嗯嗯还没提交订单呢亲
+第9轮: 提交过了啊
+
+截断后:
+第1轮: 你那边不能帮我备注改地址：<地址>
+第2轮: 你别发了我自己重新弄
+第3轮: 万一修改不成功会耽误您收获哦嗯嗯好的呢亲
+第4轮: 你帮我看一下跟我之前拍的一样不
+第5轮: 嗯嗯还没提交订单呢亲
+第6轮: 提交过了啊
+
+output:
+稍等
+\end{verbatim}
+
+\paragraph{test 截断样例 1}
+\begin{verbatim}
+截断前:
+第1轮: 还有一款加厚的一组3包
+第2轮: 预售的和520当天买的哪个更划算
+第3轮: 就是520预售的亲可以先付定金20号来付款
+第4轮: 有什么优惠没
+第5轮: 亲可以领取优惠券使用没有其他优惠了
+第6轮: 这款是纯棉的还是无妨的
+第7轮: 无纺布的亲
+第8轮: 2020的那款是才上市的哦就是不加厚的
+第9轮: 对的亲新款的
+第10轮: 不加厚会不会又比较薄之前卖价是好多
+
+截断后:
+第1轮: 亲可以领取优惠券使用没有其他优惠了
+第2轮: 这款是纯棉的还是无妨的
+第3轮: 无纺布的亲
+第4轮: 2020的那款是才上市的哦就是不加厚的
+第5轮: 对的亲新款的
+第6轮: 不加厚会不会又比较薄之前卖价是好多
+
+output:
+不加厚的就是普通厚度的不算薄的
+\end{verbatim}
+
+\paragraph{test 截断样例 2}
+\begin{verbatim}
+截断前:
+第1轮: 今天拍发货么
+第2轮: 客官今天16点前付款是当天发货的哦16点后付款是次日发货的呢早拍早发货哦
+第3轮: 有送什么吗
+第4轮: 客官小二送您一些小零食或者坚果试吃呢礼品虽薄但心意满满呢
+第5轮: 我拍了
+第6轮: 好的呢您拍下哦给您备注
+第7轮: 拍完了
+第8轮: 好的客官谢谢您的支持哦我们会尽快给您发出的哦希望能给您带来不一样的产品真诚期待
+您的品尝祝您开心每一秒快乐每一天幸福每一年么么哒
+第9轮: 看见订单了么
+
+截断后:
+第1轮: 客官小二送您一些小零食或者坚果试吃呢礼品虽薄但心意满满呢
+第2轮: 我拍了
+第3轮: 好的呢您拍下哦给您备注
+第4轮: 拍完了
+第5轮: 好的客官谢谢您的支持哦我们会尽快给您发出的哦希望能给您带来不一样的产品真诚期待
+您的品尝祝您开心每一秒快乐每一天幸福每一年么么哒
+第6轮: 看见订单了么
+
+output:
+看到了哦亲请核对一下收货地址哦
+\end{verbatim}
+
+\section{最终复检}
+\begin{longtable}{p{1cm}rrrrr}
 \toprule
 split & schema 错误 & 空 input & 空 output & 完全重复 & IO 重复 \\
 \midrule
@@ -182,20 +278,46 @@ test & 0 & 0 & 0 & 0 & 0 \\
 \bottomrule
 \end{longtable}
 
-最终复检结果显示，三份最终数据的 schema 错误、空 input、空 output、完全重复样本和 input-output 重复均为 0；train/dev/test 之间的 input-output overlap 也为 0。
+最终 cross-split input-output overlap 也全部为 0，说明 train/dev/test 之间不存在完全相同的训练目标泄漏。
 
-\section{样例展示}
+\section{样例对比}
 \subsection{原始 DUA 样例}
+\paragraph{原始样例 1}
 \begin{verbatim}
 label: 1
 context:
-  第1轮: 538405926243 买 二份 有没有 少点 呀
+第1轮: 538405926243 买 二份 有没有 少点 呀
 response: 亲亲 真的 不好意思 我们 已经 是 优惠价 了 呢 小本生意 请亲
-谅解
+ 谅解
 \end{verbatim}
 
+\paragraph{原始样例 2}
+\begin{verbatim}
+label: 1
+context:
+第1轮: 我 一不小心 就 拍 了 一组 我 在 拍 一组 可以 嘛
+第2轮: 要 不亲 退 了 一起 拍 吧
+第3轮: 那 就 等 你们 处理 喽
+response: 好 的 亲退 了
+\end{verbatim}
 
-\subsection{转换后的 Alpaca 样例}
+\paragraph{原始样例 3}
+\begin{verbatim}
+label: 1
+context:
+第1轮: 那好 的 就 拍 这款
+第2轮: 好 的 哦 亲爱 的
+第3轮: 颜色 有 这种
+第4轮: 二合一 的 颜色 有 2 个 哦 亲
+第5轮: 这个 不是 叫 红色 吗
+第6轮: 黑 的
+...
+response: 颜色 的话 一般 茶刀 茶针 和 二合一 的话 都 是 红木 檀 和
+ 黑木 檀 哦
+\end{verbatim}
+
+\subsection{转换后 Alpaca 样例}
+\paragraph{转换样例 1}
 \begin{verbatim}
 instruction:
 你是电商客服助手。请根据下面的多轮对话上下文，生成下一句自然、准确、礼貌的客服回复。
@@ -208,12 +330,50 @@ output:
 亲亲真的不好意思我们已经是优惠价了呢小本生意请亲谅解
 \end{verbatim}
 
-
-\subsection{清洗并严格对齐后的最终样例}
+\paragraph{转换样例 2}
 \begin{verbatim}
 instruction:
-你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服
-场景的回复。
+你是电商客服助手。请根据下面的多轮对话上下文，生成下一句自然、准确、礼貌的客服回复。
+
+input:
+对话上下文：
+第1轮：我一不小心就拍了一组我在拍一组可以嘛
+第2轮：要不亲退了一起拍吧
+第3轮：那就等你们处理喽
+
+output:
+好的亲退了
+\end{verbatim}
+
+\paragraph{转换样例 3}
+\begin{verbatim}
+instruction:
+你是电商客服助手。请根据下面的多轮对话上下文，生成下一句自然、准确、礼貌的客服回复。
+
+input:
+对话上下文：
+第1轮：好的哦亲爱的
+第2轮：颜色有这种
+第3轮：二合一的颜色有2个哦亲
+第4轮：这个不是叫红色吗
+第5轮：黑的
+第6轮：这个不要
+第7轮：第二个红的好的哦亲亲您拍的宝贝可以使用优惠券哦达到可用金额就可以使用了哦记得领取
+哦
+第8轮：俩和一是一体的
+第9轮：对的不过我们家的二合一性价比比较不高哦
+第10轮：那我不喜欢
+
+output:
+颜色的话一般茶刀茶针和二合一的话都是红木檀和黑木檀哦
+\end{verbatim}
+
+\subsection{最终 Instruction 样例}
+\paragraph{最终样例 1}
+\begin{verbatim}
+instruction:
+你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商
+客服场景的回复。
 
 input:
 对话上下文：
@@ -223,56 +383,43 @@ output:
 亲亲真的不好意思我们已经是优惠价了呢小本生意请亲谅解
 \end{verbatim}
 
-
-\subsection{脱敏样例}
-以下样例展示了最终数据中对订单号、商品 ID 等长数字串的脱敏形式：
+\paragraph{最终样例 2}
 \begin{verbatim}
 instruction:
-你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商客服
-场景的回复。
+你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商
+客服场景的回复。
 
 input:
 对话上下文：
-第1轮：是的客官
-第2轮：拍这个399就是一整套茶盒还有包括茶针和茶巾茶笔等这些赠品
-第3轮：有送三件套的都有赠品的
-第4轮：好的马上拍
-第5轮：好的客官申请退换货地址：<地址>
-第6轮：等一下
-第7轮：怎么了客官
-第8轮：我觉得你们的茶叶罐逼格更高
-第9轮：那客官申请下退款好了茶叶罐茶饼什么的放不了的哦
-第10轮：我把茶叶铲成小块就行
+第1轮：我一不小心就拍了一组我在拍一组可以嘛
+第2轮：要不亲退了一起拍吧
+第3轮：那就等你们处理喽
 
 output:
-那也可以的那您重新拍宝贝好了之前的申请退款一下不过售后要白天上班帮您处理了的
+好的亲退了
 \end{verbatim}
 
+\paragraph{最终样例 3}
+\begin{verbatim}
+instruction:
+你是专业的电商客服助手。请根据给定的多轮对话上下文，生成下一句自然、准确、礼貌且符合电商
+客服场景的回复。
 
-\section{最终产物说明}
-最终产物位于 \path{final_instruction_data/}：
-\begin{itemize}
-\item \path{final_instruction_data/ecommerce_train_instruction.json}
-\item \path{final_instruction_data/ecommerce_dev_instruction.json}
-\item \path{final_instruction_data/ecommerce_test_instruction.json}
-\item \path{final_instruction_data/ecommerce_train_instruction.jsonl}
-\item \path{final_instruction_data/ecommerce_dev_instruction.jsonl}
-\item \path{final_instruction_data/ecommerce_test_instruction.jsonl}
-\item \path{final_instruction_data/format_alignment_report.md}
-\item \path{final_instruction_data/format_alignment_metrics.json}
-\end{itemize}
+input:
+对话上下文：
+第1轮：黑的
+第2轮：这个不要
+第3轮：第二个红的好的哦亲亲您拍的宝贝可以使用优惠券哦达到可用金额就可以使用了哦记得领取
+哦
+第4轮：俩和一是一体的
+第5轮：对的不过我们家的二合一性价比比较不高哦
+第6轮：那我不喜欢
 
-其中，train 用于模型训练，dev 用于调参与选择 checkpoint，test 用于最终评估。JSONL 文件可直接提供给常见 SFT 训练框架，JSON 文件便于人工检查和后续分析。
+output:
+颜色的话一般茶刀茶针和二合一的话都是红木檀和黑木檀哦
+\end{verbatim}
 
-\section{结论与后续工作}
-本项目构建了面向电商客服回复生成的本地离线数据处理流水线。数据集领域与电商客服任务匹配；经过清洗后，schema、空输出、长数字串、重复样本和跨 split 泄漏问题得到明显改善；经过步骤三对齐后，最终数据已满足后续 SFT 数据准备要求。
-
-后续建议包括：
-\begin{enumerate}
-  \item 人工抽样复核 50--100 条样本，重点检查 output 是否确实为合理客服回复；
-  \item 分析短回复占比，必要时对“好的”“嗯嗯”等高频短回复做降采样；
-  \item 基于最终 JSONL 数据进行小规模 SFT 试跑；
-  \item 将四个步骤沉淀为可重复运行的自动化数据处理 pipeline。
-\end{enumerate}
+\section{结论}
+本项目已完成从公开电商客服对话数据到 SFT 指令数据的本地离线处理流程。处理后的数据在 schema 合法性、空字段控制、隐私脱敏、重复样本清理和跨 split 泄漏控制方面均通过自动复检；最终 instruction、input 和 output 三个字段边界清晰，input 保留最近核心上下文，output 保留下一句客服回复。整体数据已经满足后续电商客服回复生成模型的 SFT 数据准备要求。后续可继续进行 50--100 条人工抽样复核、短回复比例分析、小规模训练试跑和自动化流水线固化。
 
 \end{document}

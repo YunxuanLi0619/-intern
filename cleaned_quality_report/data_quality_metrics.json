@@ -51,7 +51,7 @@
         },
         "input_chars": {
           "min": 11,
-          "mean": 78.84,
+          "mean": 78.83,
           "p50": 61,
           "p95": 186,
           "p99": 250,
@@ -59,9 +59,9 @@
         },
         "output_chars": {
           "min": 1,
-          "mean": 12.29,
+          "mean": 12.28,
           "p50": 8,
-          "p95": 40,
+          "p95": 39,
           "p99": 67,
           "max": 316
         },
@@ -85,10 +85,10 @@
       "duplicates": {
         "exact_duplicate_extra_rows": 0,
         "duplicate_input_output_pair_extra_rows": 0,
-        "duplicate_input_extra_rows": 12575,
-        "duplicate_output_extra_rows": 271009,
-        "unique_inputs": 365761,
-        "unique_outputs": 107327
+        "duplicate_input_extra_rows": 12586,
+        "duplicate_output_extra_rows": 271010,
+        "unique_inputs": 365750,
+        "unique_outputs": 107326
       }
     },
     "dev": {
@@ -141,7 +141,7 @@
         },
         "input_chars": {
           "min": 11,
-          "mean": 81.04,
+          "mean": 81.03,
           "p50": 63,
           "p95": 195,
           "p99": 260,
@@ -231,7 +231,7 @@
         },
         "input_chars": {
           "min": 11,
-          "mean": 82.78,
+          "mean": 82.76,
           "p50": 64,
           "p95": 190,
           "p99": 257,
@@ -276,7 +276,7 @@
     "train_vs_dev": {
       "exact_overlap": 0,
       "input_output_pair_overlap": 0,
-      "input_overlap": 189,
+      "input_overlap": 190,
       "output_overlap": 2698
     },
     "train_vs_test": {

@@ -8,7 +8,9 @@
       "drop_placeholder_output": 0,
       "sensitive_replacements": {
         "long_digit_id": 116211,
+        "ner_heuristic_per": 9779,
         "address_field": 34059,
+        "ner_heuristic_loc": 621,
         "name_field": 1836,
         "account": 595,
         "landline": 456,
@@ -20,8 +22,8 @@
       "drop_exact_duplicates": 117634,
       "drop_input_output_duplicates": 0,
       "output_rows_before_cross_split": 380370,
-      "unique_inputs": 367573,
-      "unique_outputs": 107526,
+      "unique_inputs": 367561,
+      "unique_outputs": 107525,
       "short_output_len_le_4": 123418,
       "long_input_len_gt_2048": 0,
       "long_output_len_gt_512": 0,
@@ -34,8 +36,10 @@
       "drop_empty_fields": 0,
       "drop_placeholder_output": 0,
       "sensitive_replacements": {
+        "ner_heuristic_per": 116,
         "long_digit_id": 1109,
         "address_field": 334,
+        "ner_heuristic_loc": 5,
         "name_field": 19,
         "account": 8,
         "landline": 5
@@ -61,6 +65,8 @@
       "sensitive_replacements": {
         "long_digit_id": 243,
         "address_field": 73,
+        "ner_heuristic_per": 17,
+        "ner_heuristic_loc": 2,
         "landline": 1,
         "name_field": 1
       },
@@ -80,6 +86,82 @@
   "cross_split": {
     "drop_dev_overlapping_test": 21,
     "drop_train_overlapping_dev_or_test": 2034
+  },
+  "desensitization_rules": [
+    {
+      "name": "id_card",
+      "method": "regex",
+      "replacement": "<身份证号>",
+      "description": "18 位大陆身份证号，要求左右不能继续连接数字。"
+    },
+    {
+      "name": "phone",
+      "method": "regex",
+      "replacement": "<手机号>",
+      "description": "大陆手机号，1 开头且第二位为 3-9。"
+    },
+    {
+      "name": "landline",
+      "method": "regex",
+      "replacement": "<电话>",
+      "description": "固定电话或区号电话。"
+    },
+    {
+      "name": "email",
+      "method": "regex",
+      "replacement": "<邮箱>",
+      "description": "邮箱地址。"
+    },
+    {
+      "name": "url",
+      "method": "regex",
+      "replacement": "<链接>",
+      "description": "http/https/www 链接。"
+    },
+    {
+      "name": "account",
+      "method": "field_regex",
+      "replacement": "\\1：<账号>",
+      "description": "显式微信、VX、QQ 字段后的账号串。"
+    },
+    {
+      "name": "name_field",
+      "method": "field_regex",
+      "replacement": "\\1：<姓名>",
+      "description": "显式姓名字段，如收件人、联系人、买家姓名等。避免泛化识别人名以降低误杀。"
+    },
+    {
+      "name": "address_field",
+      "method": "field_regex",
+      "replacement": "\\1：<地址>",
+      "description": "显式地址字段后的地址片段，如收货地址、退货地址、商家地址。"
+    },
+    {
+      "name": "address_like",
+      "method": "regex",
+      "replacement": "<地址>",
+      "description": "明显省市区县 + 路街巷号楼室结构的地址片段。"
+    },
+    {
+      "name": "long_digit_id",
+      "method": "regex",
+      "replacement": "<ID>",
+      "description": "8 位及以上连续数字，覆盖订单号、商品 ID、物流号等无法稳定区分的编号。"
+    }
+  ],
+  "ner_config": {
+    "enabled": true,
+    "backend": "heuristic",
+    "description": "规则脱敏先执行，NER 只补充识别规则可能漏掉的人名和地点实体。NER 不处理手机号、身份证、订单号等结构化隐私。",
+    "labels": {
+      "PER": "<姓名>",
+      "PERSON": "<姓名>",
+      "NR": "<姓名>",
+      "LOCATION": "<地址>",
+      "NS": "<地址>",
+      "GPE": "<地址>",
+      "LOC": "<地址>"
+    }
   },
   "output_dir": "cleaned",
   "output_format": "json"

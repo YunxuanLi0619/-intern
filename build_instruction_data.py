@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """Build strictly aligned instruction/input/output data for SFT."""
 
 from __future__ import annotations
@@ -18,6 +19,9 @@ FINAL_INSTRUCTION = (
 )
 
 REQUIRED_KEYS = {"instruction", "input", "output"}
+CONTROL_CHARS = "".join(chr(code) for code in [*range(0, 9), 11, 12, *range(14, 32), 127])
+FULL_WIDTH_SPACE = chr(0x3000)
+MAX_TRUNCATION_EXAMPLES_PER_SPLIT = 5
 INPUT_CUTOFF_MARKERS = [
     "候选回复：",
     "候选回复:",
@@ -41,12 +45,38 @@ OUTPUT_BAD_MARKERS = [
     "第1轮:",
 ]
 
-CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+CONTROL_RE = re.compile("[" + re.escape(CONTROL_CHARS) + "]")
 SPACE_RE = re.compile(r"[ \t\r\f\v]+")
 TURN_RE = re.compile(r"^第\s*\d+\s*轮\s*[:：]\s*(.*)$")
 OUTPUT_PREFIX_RE = re.compile(
     r"^\s*(?:回答|客服|客服回复|回复|output|Output|OUTPUT|答案|答复)\s*[:：]\s*"
 )
+PUNCT_SPACE_RE = re.compile(r"[\s，。！？、,.!?;；:：~～\"'“”‘’（）()\[\]{}<>《》]+")
+LOW_INFO_TURNS = {
+    "好",
+    "好的",
+    "好滴",
+    "嗯",
+    "嗯嗯",
+    "恩",
+    "恩恩",
+    "哦",
+    "哦哦",
+    "是的",
+    "是",
+    "可以",
+    "可以的",
+    "行",
+    "亲",
+    "亲亲",
+    "在",
+    "在的",
+    "谢谢",
+    "不客气",
+    "好的亲",
+    "好的哦",
+    "好的呢",
+}
 
 
 def read_json_records(path: Path) -> list[dict[str, Any]]:
@@ -69,7 +99,7 @@ def write_jsonl(records: list[dict[str, str]], path: Path) -> None:
 def normalize_common(text: Any) -> str:
     text = "" if text is None else str(text)
     text = CONTROL_RE.sub("", text)
-    text = text.replace("\u3000", " ")
+    text = text.replace(FULL_WIDTH_SPACE, " ")
     text = SPACE_RE.sub(" ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
@@ -79,7 +109,57 @@ def compact_for_compare(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
 
-def normalize_input(raw_input: str, max_turns: int) -> tuple[str | None, int, str | None]:
+def normalize_turn_for_quality(text: str) -> str:
+    return PUNCT_SPACE_RE.sub("", text).lower()
+
+
+def is_low_info_turn(text: str) -> bool:
+    normalized = normalize_turn_for_quality(text)
+    return normalized in LOW_INFO_TURNS or len(normalized) <= 1
+
+
+def select_core_turns(turns: list[str], max_turns: int, tail_keep: int) -> tuple[list[str], dict[str, Any]]:
+    meta = {
+        "original_turn_count": len(turns),
+        "low_info_omitted": 0,
+        "truncated_turns": 0,
+        "was_truncated": False,
+        "before_turns": turns,
+        "after_turns": turns,
+    }
+    if max_turns <= 0 or len(turns) <= max_turns:
+        return turns, meta
+
+    tail_keep = max(1, min(tail_keep, max_turns, len(turns)))
+    tail_indices = set(range(len(turns) - tail_keep, len(turns)))
+    selected_indices = set(tail_indices)
+
+    remaining_slots = max_turns - len(selected_indices)
+    candidate_indices = list(range(0, len(turns) - tail_keep))
+    informative = [idx for idx in candidate_indices if not is_low_info_turn(turns[idx])]
+    for idx in informative[-remaining_slots:]:
+        selected_indices.add(idx)
+
+    remaining_slots = max_turns - len(selected_indices)
+    if remaining_slots > 0:
+        fallback = [idx for idx in candidate_indices if idx not in selected_indices]
+        for idx in fallback[-remaining_slots:]:
+            selected_indices.add(idx)
+
+    selected = [turns[idx] for idx in sorted(selected_indices)]
+    omitted_indices = set(range(len(turns))) - selected_indices
+    meta.update(
+        {
+            "low_info_omitted": sum(1 for idx in omitted_indices if is_low_info_turn(turns[idx])),
+            "truncated_turns": len(turns) - len(selected),
+            "was_truncated": True,
+            "after_turns": selected,
+        }
+    )
+    return selected, meta
+
+
+def normalize_input(raw_input: str, max_turns: int, tail_keep: int) -> tuple[str | None, dict[str, Any], str | None]:
     text = normalize_common(raw_input)
     for marker in INPUT_CUTOFF_MARKERS:
         if marker in text:
@@ -104,15 +184,15 @@ def normalize_input(raw_input: str, max_turns: int) -> tuple[str | None, int, st
             turns[-1] = normalize_common(turns[-1] + " " + line)
 
     if not turns:
-        return None, 0, "no_valid_context"
+        return None, {}, "no_valid_context"
 
-    if max_turns > 0:
-        turns = turns[-max_turns:]
+    turns, meta = select_core_turns(turns, max_turns=max_turns, tail_keep=tail_keep)
 
     lines = ["对话上下文："]
     for idx, turn in enumerate(turns, 1):
         lines.append(f"第{idx}轮：{turn}")
-    return "\n".join(lines), len(turns), None
+    meta["kept_turn_count"] = len(turns)
+    return "\n".join(lines), meta, None
 
 
 def normalize_output(raw_output: str) -> tuple[str | None, str | None]:
@@ -149,8 +229,9 @@ def validate_schema(row: Any) -> str | None:
 def align_record(
     row: dict[str, str],
     max_turns: int,
+    tail_keep: int,
 ) -> tuple[dict[str, str] | None, dict[str, Any]]:
-    input_text, turn_count, input_error = normalize_input(row["input"], max_turns)
+    input_text, turn_meta, input_error = normalize_input(row["input"], max_turns, tail_keep)
     if input_error:
         return None, {"reason": input_error}
 
@@ -175,7 +256,7 @@ def align_record(
         "instruction": FINAL_INSTRUCTION,
         "input": input_text,
         "output": output,
-    }, {"turn_count": turn_count}
+    }, turn_meta
 
 
 def dedupe_records(records: list[dict[str, str]]) -> tuple[list[dict[str, str]], int]:
@@ -227,16 +308,21 @@ def numeric_summary(values: Iterable[int]) -> dict[str, Any]:
     }
 
 
-def build_split(records: list[dict[str, Any]], split: str, max_turns: int) -> tuple[list[dict[str, str]], dict[str, Any]]:
+def build_split(records: list[dict[str, Any]], split: str, max_turns: int, tail_keep: int) -> tuple[list[dict[str, str]], dict[str, Any]]:
     report: dict[str, Any] = {
         "split": split,
         "input_rows": len(records),
         "dropped": Counter(),
+        "original_turn_counts": [],
         "turn_counts": [],
         "input_lengths": [],
         "output_lengths": [],
         "short_output_len_le_4": 0,
         "long_output_len_gt_512": 0,
+        "truncated_contexts": 0,
+        "truncated_turns_removed": 0,
+        "low_info_turns_omitted": 0,
+        "truncation_examples": [],
     }
     aligned: list[dict[str, str]] = []
 
@@ -245,14 +331,26 @@ def build_split(records: list[dict[str, Any]], split: str, max_turns: int) -> tu
         if schema_error:
             report["dropped"][schema_error] += 1
             continue
-        aligned_row, meta = align_record(row, max_turns)
+        aligned_row, meta = align_record(row, max_turns, tail_keep)
         if aligned_row is None:
             report["dropped"][meta["reason"]] += 1
             continue
         aligned.append(aligned_row)
-        report["turn_counts"].append(meta["turn_count"])
+        report["original_turn_counts"].append(meta["original_turn_count"])
+        report["turn_counts"].append(meta["kept_turn_count"])
         report["input_lengths"].append(len(aligned_row["input"]))
         report["output_lengths"].append(len(aligned_row["output"]))
+        report["truncated_contexts"] += int(meta["was_truncated"])
+        report["truncated_turns_removed"] += meta["truncated_turns"]
+        report["low_info_turns_omitted"] += meta["low_info_omitted"]
+        if meta["was_truncated"] and len(report["truncation_examples"]) < MAX_TRUNCATION_EXAMPLES_PER_SPLIT:
+            report["truncation_examples"].append(
+                {
+                    "before": meta["before_turns"],
+                    "after": meta["after_turns"],
+                    "output": aligned_row["output"],
+                }
+            )
         if len(aligned_row["output"]) <= 4:
             report["short_output_len_le_4"] += 1
         if len(aligned_row["output"]) > 512:
@@ -265,6 +363,7 @@ def build_split(records: list[dict[str, Any]], split: str, max_turns: int) -> tu
     report["dropped"] = dict(report["dropped"])
     report["dropped_total_before_dedupe"] = sum(report["dropped"].values())
     report["rows_before_dedupe"] = before_dedupe
+    report["original_turn_count_summary"] = numeric_summary(report.pop("original_turn_counts"))
     report["turn_count_summary"] = numeric_summary(report.pop("turn_counts"))
     report["input_length_summary"] = numeric_summary(report.pop("input_lengths"))
     report["output_length_summary"] = numeric_summary(report.pop("output_lengths"))
@@ -344,12 +443,13 @@ def render_report(metrics: dict[str, Any]) -> str:
         "",
         "## 1. 处理目标",
         "",
-        "本步骤将步骤二清洗后的电商客服 Alpaca 数据进一步规范为统一 instruction、标准 input 上下文、纯净 output 回复的 SFT 指令问答对。",
+        "本步骤将步骤二清洗后的电商客服 Alpaca 数据进一步规范为统一 instruction、标准 input 上下文、纯净 output 回复的 SFT 指令问答对。"
+        "为避免 input 冗余，脚本采用“保留最近核心轮次”的策略：始终保留最近若干轮，并优先从更早上下文中保留信息量较高的轮次。",
         "",
         "## 2. 分 split 处理结果",
         "",
-        "| split | input rows | final rows | dropped | IO dedupe removed | context turns | input chars | output chars | short output <=4 | output >512 |",
-        "| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: | ---: |",
+        "| split | input rows | final rows | dropped | IO dedupe removed | original turns | kept turns | truncated contexts | low-info omitted | input chars | output chars |",
+        "| --- | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | --- | --- |",
     ]
 
     for split in ["train", "dev", "test"]:
@@ -357,10 +457,11 @@ def render_report(metrics: dict[str, Any]) -> str:
         lines.append(
             f"| {split} | {stat['input_rows']} | {stat['final_rows']} | "
             f"{stat['dropped_total_before_dedupe']} | {stat['input_output_duplicates_removed']} | "
+            f"{render_summary(stat['original_turn_count_summary'])} | "
             f"{render_summary(stat['turn_count_summary'])} | "
+            f"{stat['truncated_contexts']} | {stat['low_info_turns_omitted']} | "
             f"{render_summary(stat['input_length_summary'])} | "
-            f"{render_summary(stat['output_length_summary'])} | "
-            f"{stat['short_output_len_le_4']} | {stat['long_output_len_gt_512']} |"
+            f"{render_summary(stat['output_length_summary'])} |"
         )
 
     lines.extend([
@@ -409,7 +510,36 @@ def render_report(metrics: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "## 6. 人工抽样样本",
+        "## 6. 截断前后典型样例",
+        "",
+    ])
+    for split in ["train", "dev", "test"]:
+        examples = metrics["splits"][split].get("truncation_examples", [])
+        if not examples:
+            continue
+        lines.append(f"### {split}")
+        for idx, example in enumerate(examples[:2], 1):
+            lines.append(f"#### Example {idx}")
+            lines.append("")
+            lines.append("截断前：")
+            lines.append("```text")
+            for i, turn in enumerate(example["before"], 1):
+                lines.append(f"第{i}轮：{turn}")
+            lines.append("```")
+            lines.append("截断后：")
+            lines.append("```text")
+            for i, turn in enumerate(example["after"], 1):
+                lines.append(f"第{i}轮：{turn}")
+            lines.append("```")
+            lines.append("目标 output：")
+            lines.append("```text")
+            lines.append(example["output"])
+            lines.append("```")
+            lines.append("")
+
+    lines.extend([
+        "",
+        "## 7. 人工抽样样本",
         "",
     ])
     for idx, sample in enumerate(metrics["samples"], 1):
@@ -431,7 +561,7 @@ def render_report(metrics: dict[str, Any]) -> str:
         lines.append("")
 
     lines.extend([
-        "## 7. 结论",
+        "## 8. 结论",
         "",
         "最终数据已统一 instruction 模板，input 只保留连续编号的多轮上下文，output 只保留下一句客服回复；复检显示 schema、空字段、重复样本与跨 split input-output overlap 均满足后续 SFT 数据准备要求。",
         "",
@@ -446,6 +576,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--test", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, default=Path("final_instruction_data"))
     parser.add_argument("--max-turns", type=int, default=10)
+    parser.add_argument("--tail-keep", type=int, default=2, help="Always keep this many most recent turns when compacting long contexts.")
     parser.add_argument("--sample-size", type=int, default=10)
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
@@ -464,7 +595,7 @@ def main() -> None:
     splits: dict[str, list[dict[str, str]]] = {}
     metrics: dict[str, Any] = {"splits": {}}
     for split in ["train", "dev", "test"]:
-        splits[split], metrics["splits"][split] = build_split(raw[split], split, args.max_turns)
+        splits[split], metrics["splits"][split] = build_split(raw[split], split, args.max_turns, args.tail_keep)
 
     splits["train"], splits["dev"], splits["test"], cross = remove_cross_split_overlap(
         splits["train"], splits["dev"], splits["test"]

@@ -3,5 +3,3 @@ converted/ecommerce_train_alpaca.json filter=lfs diff=lfs merge=lfs -text
 cleaned/ecommerce_train_alpaca_cleaned.json filter=lfs diff=lfs merge=lfs -text
 final_instruction_data/ecommerce_train_instruction.json filter=lfs diff=lfs merge=lfs -text
 final_instruction_data/ecommerce_train_instruction.jsonl filter=lfs diff=lfs merge=lfs -text
-E-commerce[[:space:]]dataset.zip filter=lfs diff=lfs merge=lfs -text
-Archive.zip filter=lfs diff=lfs merge=lfs -text
